@@ -1,0 +1,96 @@
+@prefix vfr:  <http://ece.fr/krr/vfr#> .
+@prefix d:    <http://ece.fr/krr/vfr/donnees#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Donnees d'exemple pour la seance 6. Les aerodromes et les espaces sont inventes.
+# Le vocabulaire (classes et proprietes) vient de ../ontologie/vfr_ontologie.ttl
+
+########## Espaces aeriens ##########
+
+d:ctr_nord     a vfr:ZoneDeControle , vfr:EspaceClasseD ; rdfs:label "CTR de l'aerodrome Nord" .
+d:campagne_sud a vfr:EspaceClasseG ; rdfs:label "Espace non controle au sud" .
+d:secteur_est  a vfr:EspaceClasseE ; rdfs:label "Secteur est, classe E" .
+d:tma_paris    a vfr:EspaceClasseA ; rdfs:label "TMA fictive en classe A" .
+
+########## Meteo du jour (comme un METAR simplifie) ##########
+
+d:metar_nord a vfr:ObservationMeteo ; vfr:visibiliteKm 4.0  ; vfr:plafondFt 1200 .
+d:metar_sud  a vfr:ObservationMeteo ; vfr:visibiliteKm 10.0 ; vfr:plafondFt 3000 .
+d:metar_est  a vfr:ObservationMeteo ; vfr:visibiliteKm 3.0  ; vfr:plafondFt 2500 .
+
+########## Aerodromes ##########
+
+d:nord a vfr:Aerodrome ; vfr:code "XNRD" ; rdfs:label "Aerodrome Nord" ;
+    vfr:situeDans d:ctr_nord ; vfr:aPourMeteo d:metar_nord .
+d:sud  a vfr:Aerodrome ; vfr:code "XSUD" ; rdfs:label "Aerodrome Sud" ;
+    vfr:situeDans d:campagne_sud ; vfr:aPourMeteo d:metar_sud .
+d:est  a vfr:Aerodrome ; vfr:code "XEST" ; rdfs:label "Aerodrome Est" ;
+    vfr:situeDans d:secteur_est ; vfr:aPourMeteo d:metar_est .
+
+########## Pilotes et documents ##########
+
+d:lea a vfr:Pilote ; rdfs:label "Lea" ; vfr:atterrissages90j 6 ;
+    vfr:aPourLicence d:licence_lea ; vfr:aPourCertificatMedical d:medical_lea ;
+    vfr:aPourQualification d:nuit_lea .
+d:licence_lea a vfr:Licence ; vfr:valideJusquau "2030-01-01T00:00:00"^^xsd:dateTime .
+d:medical_lea a vfr:CertificatMedical ; vfr:valideJusquau "2027-06-30T00:00:00"^^xsd:dateTime .
+d:nuit_lea a vfr:QualificationNuit .
+
+d:hugo a vfr:Pilote ; rdfs:label "Hugo" ; vfr:atterrissages90j 1 ;
+    vfr:aPourLicence d:licence_hugo ; vfr:aPourCertificatMedical d:medical_hugo .
+d:licence_hugo a vfr:Licence ; vfr:valideJusquau "2029-01-01T00:00:00"^^xsd:dateTime .
+d:medical_hugo a vfr:CertificatMedical ; vfr:valideJusquau "2027-03-31T00:00:00"^^xsd:dateTime .
+
+d:ines a vfr:Pilote ; rdfs:label "Ines" ; vfr:atterrissages90j 8 ;
+    vfr:aPourLicence d:licence_ines ; vfr:aPourCertificatMedical d:medical_ines .
+d:licence_ines a vfr:Licence ; vfr:valideJusquau "2031-01-01T00:00:00"^^xsd:dateTime .
+d:medical_ines a vfr:CertificatMedical ; vfr:valideJusquau "2026-10-01T00:00:00"^^xsd:dateTime .
+
+d:tom a vfr:Pilote ; rdfs:label "Tom" ; vfr:atterrissages90j 4 ;
+    vfr:aPourLicence d:licence_tom ; vfr:aPourCertificatMedical d:medical_tom .
+d:licence_tom a vfr:Licence ; vfr:valideJusquau "2030-01-01T00:00:00"^^xsd:dateTime .
+d:medical_tom a vfr:CertificatMedical ; vfr:valideJusquau "2028-01-01T00:00:00"^^xsd:dateTime .
+
+########## Avions ##########
+
+d:f_gabc a vfr:Avion ; vfr:code "F-GABC" .
+d:f_hxyz a vfr:Avion ; vfr:code "F-HXYZ" .
+
+########## Vols prevus le 21 novembre 2026 ##########
+
+d:v1 a vfr:VolVFR ; rdfs:label "V1 Tour de piste a Sud avec 2 passagers" ;
+    vfr:estPilotePar d:lea ; vfr:utiliseAeronef d:f_gabc ;
+    vfr:partDe d:sud ; vfr:arriveA d:sud ; vfr:traverse d:campagne_sud ;
+    vfr:dateDuVol "2026-11-21T10:00:00"^^xsd:dateTime ;
+    vfr:nombrePassagers 2 ; vfr:dureeMin 60 ; vfr:carburantMin 120 .
+
+d:v2 a vfr:VolVFR ; rdfs:label "V2 Balade a Sud avec 1 passager" ;
+    vfr:estPilotePar d:hugo ; vfr:utiliseAeronef d:f_gabc ;
+    vfr:partDe d:sud ; vfr:arriveA d:sud ; vfr:traverse d:campagne_sud ;
+    vfr:dateDuVol "2026-11-21T11:00:00"^^xsd:dateTime ;
+    vfr:nombrePassagers 1 ; vfr:dureeMin 45 ; vfr:carburantMin 110 .
+
+d:v3 a vfr:VolVFR ; rdfs:label "V3 Vol solo a Sud" ;
+    vfr:estPilotePar d:ines ; vfr:utiliseAeronef d:f_hxyz ;
+    vfr:partDe d:sud ; vfr:arriveA d:sud ; vfr:traverse d:campagne_sud ;
+    vfr:dateDuVol "2026-11-21T14:00:00"^^xsd:dateTime ;
+    vfr:nombrePassagers 0 ; vfr:dureeMin 40 ; vfr:carburantMin 100 .
+
+d:v4 a vfr:VolVFR , vfr:VolDeNuit ; rdfs:label "V4 Vol de nuit a Sud" ;
+    vfr:estPilotePar d:tom ; vfr:utiliseAeronef d:f_hxyz ;
+    vfr:partDe d:sud ; vfr:arriveA d:sud ; vfr:traverse d:campagne_sud ;
+    vfr:dateDuVol "2026-11-21T19:00:00"^^xsd:dateTime ;
+    vfr:nombrePassagers 0 ; vfr:dureeMin 60 ; vfr:carburantMin 100 .
+
+d:v5 a vfr:VolVFR ; rdfs:label "V5 Navigation de Nord vers Sud" ;
+    vfr:estPilotePar d:lea ; vfr:utiliseAeronef d:f_gabc ;
+    vfr:partDe d:nord ; vfr:arriveA d:sud ; vfr:traverse d:ctr_nord , d:campagne_sud ;
+    vfr:dateDuVol "2026-11-21T09:00:00"^^xsd:dateTime ;
+    vfr:nombrePassagers 0 ; vfr:dureeMin 50 ; vfr:carburantMin 110 .
+
+d:v6 a vfr:VolVFR ; rdfs:label "V6 Navigation de Sud vers Est" ;
+    vfr:estPilotePar d:tom ; vfr:utiliseAeronef d:f_hxyz ;
+    vfr:partDe d:sud ; vfr:arriveA d:est ; vfr:traverse d:campagne_sud , d:secteur_est , d:tma_paris ;
+    vfr:dateDuVol "2026-11-21T15:00:00"^^xsd:dateTime ;
+    vfr:nombrePassagers 0 ; vfr:dureeMin 70 ; vfr:carburantMin 120 .

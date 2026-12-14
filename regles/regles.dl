@@ -1,0 +1,95 @@
+% Regles du vol a vue en Datalog (seance 4).
+% Majuscule = variable. 'not' = negation stratifiee.
+% Execution : clingo regles.dl --warn=none   (ou : pip install clingo, puis python -m clingo regles.dl --warn=none)
+% Unites : visibilites en metres, plafonds en pieds, durees en minutes.
+
+
+% ---------- Etage 1 : ce qui est exige ----------
+% R24 : la classe A est un espace controle
+controle(E) :- classe_a(E).
+% R25 : la classe D est un espace controle
+controle(E) :- classe_d(E).
+% R26 : la classe E est un espace controle
+controle(E) :- classe_e(E).
+% R27 : la classe G n'est pas controlee
+non_controle(E) :- classe_g(E).
+% R1 : en classe D, une clairance est exigee
+clairance_exigee(V, E) :- traverse(V, E), classe_d(E).
+% R2 : la classe E est libre d'acces en VFR
+acces_libre(E) :- classe_e(E).
+% R3 : la classe G est libre d'acces en VFR
+acces_libre(E) :- classe_g(E).
+% R4 : en espace controle, distance aux nuages exigee
+distance_nuages_exigee(V) :- traverse(V, E), controle(E).
+% R5 : hors espace controle, rester hors des nuages et voir le sol
+hors_nuages_sol_en_vue_exige(V) :- traverse(V, E), non_controle(E).
+% R6 : depart d'une CTR : minima de depart exiges
+minima_depart_exiges(V) :- part_de(V, A), en_ctr(A).
+
+% ---------- Etage 2 : l'exigence est-elle respectee ? ----------
+% R7 : au moins 5 km (5000 m) de visibilite
+visibilite_suffisante(V) :- vol(V), visibilite(V, X), X >= 5000.
+% R8 : 1500 m et 1000 ft des nuages
+nuages_ok(V) :- distance_nuages_exigee(V), dist_h(V, H), H >= 1500, dist_v(V, Z), Z >= 1000.
+% R9 : hors nuages et sol en vue
+nuages_ok(V) :- hors_nuages_sol_en_vue_exige(V), hors_nuages(V), sol_en_vue(V).
+% R10 : depart hors CTR
+depart_ok(V) :- part_de(V, A), hors_ctr(A).
+% R11 : plafond de 1500 ft et 5 km au sol pour partir de la CTR
+depart_ok(V) :- part_de(V, A), minima_depart_exiges(V), plafond(A, P), P >= 1500, visi_sol(A, S), S >= 5000.
+% R12 : visibilite, nuages et depart corrects
+meteo_ok(V) :- visibilite_suffisante(V), nuages_ok(V), depart_ok(V).
+% R13 : VFR special accorde dans la CTR
+meteo_ok(V) :- part_de(V, A), en_ctr(A), plafond(A, P), P >= 600, visi_sol(A, S), S >= 1500, clairance_vfr_special(V).
+% R14 : espace libre d'acces
+acces_ok(V, E) :- traverse(V, E), acces_libre(E).
+% R15 : clairance obtenue et radio a bord
+acces_ok(V, E) :- clairance_exigee(V, E), clairance_obtenue(V, E), radio_a_bord(V).
+% R28 : la classe A est interdite en VFR
+bloque(V) :- traverse(V, E), classe_a(E).
+% R16a : le vol traverse un espace sans acces
+bloque(V) :- traverse(V, E), not acces_ok(V, E).
+% R16b : tous les espaces traverses sont accessibles
+espace_ok(V) :- vol(V), not bloque(V).
+% R17 : de jour : licence et certificat medical valides
+pilote_ok(V) :- pilote_par(V, P), de_jour(V), licence_valide(P), medical_valide(P).
+% R18 : de nuit : qualification de nuit, licence et medical valides
+pilote_ok(V) :- pilote_par(V, P), de_nuit(V), qualif_nuit(P), licence_valide(P), medical_valide(P).
+% R19 : aucun passager
+emport_ok(V) :- passagers(V, N), N = 0.
+% R20 : passagers et au moins 3 atterrissages en 90 jours
+emport_ok(V) :- pilote_par(V, P), passagers(V, N), N >= 1, atterrissages90j(P, K), K >= 3.
+% R21 : de jour : trajet plus 30 minutes de reserve
+carburant_ok(V) :- de_jour(V), carburant(V, C), duree(V, D), C >= D + 30.
+% R22 : de nuit : trajet plus 45 minutes de reserve
+carburant_ok(V) :- de_nuit(V), carburant(V, C), duree(V, D), C >= D + 45.
+
+% ---------- Etage 3 : la conclusion finale ----------
+% R23 : toutes les conditions sont reunies
+vol_autorise(V) :- meteo_ok(V), espace_ok(V), pilote_ok(V), emport_ok(V), carburant_ok(V).
+
+% ---------- Faits du scenario S1 ----------
+atterrissages90j(p1, 5).
+carburant(v1, 120).
+classe_g(eSud).
+de_jour(v1).
+dist_h(v1, 3000).
+dist_v(v1, 1500).
+duree(v1, 60).
+hors_ctr(aSud).
+hors_nuages(v1).
+licence_valide(p1).
+medical_valide(p1).
+part_de(v1, aSud).
+passagers(v1, 0).
+pilote_par(v1, p1).
+plafond(aSud, 3000).
+radio_a_bord(v1).
+sol_en_vue(v1).
+traverse(v1, eSud).
+visi_sol(aSud, 10000).
+visibilite(v1, 10000).
+vol(v1).
+
+% Ce que clingo doit afficher :
+#show vol_autorise/1.

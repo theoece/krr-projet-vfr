@@ -1,0 +1,13 @@
+# Question 5 de la fiche : le carburant prevu est-il suffisant ?
+# Reserve minimale : 30 minutes de jour, 45 minutes de nuit.
+PREFIX vfr:  <http://ece.fr/krr/vfr#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?vol ?duree ?carburant ?reserve ?reserveMinimale ?suffisant
+WHERE {
+  ?v a vfr:VolVFR ; rdfs:label ?vol ; vfr:dureeMin ?duree ; vfr:carburantMin ?carburant .
+  BIND(IF(EXISTS { ?v a vfr:VolDeNuit }, 45, 30) AS ?reserveMinimale)
+  BIND(?carburant - ?duree AS ?reserve)
+  BIND(?reserve >= ?reserveMinimale AS ?suffisant)
+}
+ORDER BY ?vol

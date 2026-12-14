@@ -1,0 +1,13 @@
+# Question 4 de la fiche : faut-il une clairance pour ce trajet ?
+# EspaceAvecClairance est une classe definie (B, C ou D) : elle vient du raisonnement.
+PREFIX vfr:  <http://ece.fr/krr/vfr#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?vol ?espace ?acces
+WHERE {
+  ?v a vfr:VolVFR ; rdfs:label ?vol ; vfr:traverse ?e .
+  ?e rdfs:label ?espace .
+  BIND(IF(EXISTS { ?e a vfr:EspaceClasseA }, "VFR interdit",
+          IF(EXISTS { ?e a vfr:EspaceAvecClairance }, "clairance obligatoire", "acces libre")) AS ?acces)
+}
+ORDER BY ?vol ?espace

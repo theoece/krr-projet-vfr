@@ -1,0 +1,45 @@
+# Question 1 de la fiche : ce vol peut-il partir ? Sinon, pourquoi ?
+# Chaque bloc du UNION cherche un probleme. Un vol sans probleme est autorise.
+PREFIX vfr:  <http://ece.fr/krr/vfr#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?vol (GROUP_CONCAT(?probleme; separator=" ; ") AS ?problemes)
+WHERE {
+  ?v a vfr:VolVFR ; rdfs:label ?vol .
+  OPTIONAL {
+    {
+      ?v vfr:traverse ?e . ?e a vfr:EspaceClasseA .
+      BIND("traverse un espace de classe A" AS ?probleme)
+    } UNION {
+      ?v vfr:partDe|vfr:arriveA ?a .
+      ?a vfr:code ?code ; vfr:aPourMeteo ?m .
+      ?m vfr:visibiliteKm ?vi ; vfr:plafondFt ?pl .
+      BIND(EXISTS { ?a a vfr:AerodromeControle } AS ?ctr)
+      FILTER(?vi < 5 || (?ctr && ?pl < 1500))
+      BIND(IF(?ctr && ?vi >= 1.5 && ?pl >= 600,
+              CONCAT("meteo sous les minima VFR a ", ?code, " (VFR special a demander)"),
+              CONCAT("meteo insuffisante a ", ?code)) AS ?probleme)
+    } UNION {
+      ?v vfr:estPilotePar ?p ; vfr:dateDuVol ?date .
+      ?p vfr:possede ?doc . ?doc vfr:valideJusquau ?fin .
+      FILTER(?fin < ?date)
+      BIND("document du pilote expire" AS ?probleme)
+    } UNION {
+      ?v vfr:nombrePassagers ?n ; vfr:estPilotePar ?p .
+      ?p vfr:atterrissages90j ?att .
+      FILTER(?n > 0 && ?att < 3)
+      BIND("pas assez d'experience recente pour emmener des passagers" AS ?probleme)
+    } UNION {
+      ?v a vfr:VolDeNuit ; vfr:estPilotePar ?p .
+      FILTER NOT EXISTS { ?p a vfr:PiloteQualifieNuit }
+      BIND("pilote non qualifie pour le vol de nuit" AS ?probleme)
+    } UNION {
+      ?v vfr:dureeMin ?d ; vfr:carburantMin ?c .
+      BIND(IF(EXISTS { ?v a vfr:VolDeNuit }, 45, 30) AS ?mini)
+      FILTER(?c - ?d < ?mini)
+      BIND("reserve de carburant insuffisante" AS ?probleme)
+    }
+  }
+}
+GROUP BY ?vol
+ORDER BY ?vol

@@ -1,0 +1,1605 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix swrl: <http://www.w3.org/2003/11/swrl#> .
+@prefix vfr: <http://ece.fr/krr/vfr#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://ece.fr/krr/vfr> a owl:Ontology ;
+    rdfs:label "Ontologie et regles SWRL du vol a vue (VFR)"@fr ;
+    rdfs:comment "Projet KRR ECE. Ontologie de la seance 5, regles R1 a R28 du rendu 3 en SWRL, et les 15 scenarios du prototype (seance 4). Raisonneur : HermiT. Modele simplifie, ne pas utiliser pour un vrai vol."@fr .
+
+vfr:VolAvecClairance a owl:Class ;
+    rdfs:label "Vol qui doit obtenir une clairance"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Vol [ a owl:Restriction ;
+                        owl:onProperty vfr:traverse ;
+                        owl:someValuesFrom vfr:EspaceAvecClairance ] ) ] .
+
+vfr:VolDeNuitConforme a owl:Class ;
+    rdfs:label "Vol de nuit conforme"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:VolDeNuit [ a owl:Restriction ;
+                        owl:onProperty vfr:estPilotePar ;
+                        owl:someValuesFrom vfr:PiloteQualifieNuit ] ) ] .
+
+vfr:VolDepartControle a owl:Class ;
+    rdfs:label "Vol au depart d'un aerodrome controle"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Vol [ a owl:Restriction ;
+                        owl:onProperty vfr:partDe ;
+                        owl:someValuesFrom vfr:AerodromeControle ] ) ] .
+
+vfr:VolEmportConforme a owl:Class ;
+    rdfs:label "Vol dont l'emport de passagers est conforme"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:unionOf ( vfr:VolSansPassager [ a owl:Class ;
+                        owl:intersectionOf ( vfr:VolAvecPassagers [ a owl:Restriction ;
+                                    owl:onProperty vfr:estPilotePar ;
+                                    owl:someValuesFrom vfr:PiloteAvecExperienceRecente ] ) ] ) ] .
+
+vfr:aPourCertificatMedical a owl:ObjectProperty ;
+    rdfs:range vfr:CertificatMedical ;
+    rdfs:subPropertyOf vfr:possede .
+
+vfr:aPourLicence a owl:ObjectProperty ;
+    rdfs:range vfr:Licence ;
+    rdfs:subPropertyOf vfr:possede .
+
+vfr:aPourMeteo a owl:ObjectProperty ;
+    rdfs:label "a pour meteo"@fr ;
+    rdfs:domain vfr:Aerodrome ;
+    rdfs:range vfr:ObservationMeteo .
+
+vfr:arriveA a owl:ObjectProperty ;
+    rdfs:label "arrive a"@fr ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range vfr:Aerodrome .
+
+vfr:carburantMin a owl:DatatypeProperty ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range xsd:integer .
+
+vfr:code a owl:DatatypeProperty ;
+    rdfs:label "code OACI ou identifiant"@fr ;
+    rdfs:range xsd:string .
+
+vfr:dateDuVol a owl:DatatypeProperty ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range xsd:dateTime .
+
+vfr:dureeMin a owl:DatatypeProperty ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range xsd:integer .
+
+vfr:plafondFt a owl:DatatypeProperty ;
+    rdfs:domain vfr:ObservationMeteo ;
+    rdfs:range xsd:integer .
+
+vfr:s10_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s10_t1 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeJour,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolSolEnVue,
+        vfr:VolVFR,
+        owl:NamedIndividual ;
+    rdfs:label "S10 Passagers, 5 atterrissages en 90 jours"@fr ;
+    vfr:aPourTroncon vfr:s10_t1 ;
+    vfr:carburantMin 120 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 1500 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s10_p1 ;
+    vfr:nombrePassagers 2 ;
+    vfr:partDe vfr:s10_aSud ;
+    vfr:reservePrevueMin 60 ;
+    vfr:visibiliteM 10000 .
+
+vfr:s11_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s11_t1 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeJour,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolSolEnVue,
+        vfr:VolVFR,
+        owl:NamedIndividual ;
+    rdfs:label "S11 Reserve de carburant de 20 minutes"@fr ;
+    vfr:aPourTroncon vfr:s11_t1 ;
+    vfr:carburantMin 80 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 1500 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s11_p1 ;
+    vfr:nombrePassagers 0 ;
+    vfr:partDe vfr:s11_aSud ;
+    vfr:reservePrevueMin 20 ;
+    vfr:visibiliteM 10000 .
+
+vfr:s12_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s12_t1 vfr:s12_t2 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeJour,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolSolEnVue,
+        vfr:VolVFR,
+        owl:NamedIndividual ;
+    rdfs:label "S12 Classe G puis classe A"@fr ;
+    vfr:aPourTroncon vfr:s12_t1,
+        vfr:s12_t2 ;
+    vfr:carburantMin 120 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 1500 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s12_p1 ;
+    vfr:nombrePassagers 0 ;
+    vfr:partDe vfr:s12_aSud ;
+    vfr:reservePrevueMin 60 ;
+    vfr:visibiliteM 10000 .
+
+vfr:s13_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s13_t1 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeJour,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolVFR,
+        owl:NamedIndividual ;
+    rdfs:label "S13 Classe G, sol pas en vue"@fr ;
+    vfr:aPourTroncon vfr:s13_t1 ;
+    vfr:carburantMin 120 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 1500 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s13_p1 ;
+    vfr:nombrePassagers 0 ;
+    vfr:partDe vfr:s13_aSud ;
+    vfr:reservePrevueMin 60 ;
+    vfr:visibiliteM 10000 .
+
+vfr:s14_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s14_t1 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeJour,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolSolEnVue,
+        vfr:VolVFR,
+        owl:NamedIndividual ;
+    rdfs:label "S14 Classe E, nuages a 500 ft au-dessus"@fr ;
+    vfr:aPourTroncon vfr:s14_t1 ;
+    vfr:carburantMin 120 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 500 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s14_p1 ;
+    vfr:nombrePassagers 0 ;
+    vfr:partDe vfr:s14_aSud ;
+    vfr:reservePrevueMin 60 ;
+    vfr:visibiliteM 10000 .
+
+vfr:s15_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s15_t1 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeJour,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolSolEnVue,
+        vfr:VolVFR,
+        owl:NamedIndividual ;
+    rdfs:label "S15 Classe E, distance aux nuages respectee"@fr ;
+    vfr:aPourTroncon vfr:s15_t1 ;
+    vfr:carburantMin 120 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 1500 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s15_p1 ;
+    vfr:nombrePassagers 0 ;
+    vfr:partDe vfr:s15_aSud ;
+    vfr:reservePrevueMin 60 ;
+    vfr:visibiliteM 10000 .
+
+vfr:s1_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s1_t1 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeJour,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolSolEnVue,
+        vfr:VolVFR,
+        owl:NamedIndividual ;
+    rdfs:label "S1 Balade de jour par beau temps en classe G"@fr ;
+    vfr:aPourTroncon vfr:s1_t1 ;
+    vfr:carburantMin 120 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 1500 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s1_p1 ;
+    vfr:nombrePassagers 0 ;
+    vfr:partDe vfr:s1_aSud ;
+    vfr:reservePrevueMin 60 ;
+    vfr:visibiliteM 10000 .
+
+vfr:s2_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s2_t1 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeJour,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolSolEnVue,
+        vfr:VolVFR,
+        owl:NamedIndividual ;
+    rdfs:label "S2 Brume : visibilite 3 km"@fr ;
+    vfr:aPourTroncon vfr:s2_t1 ;
+    vfr:carburantMin 120 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 1500 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s2_p1 ;
+    vfr:nombrePassagers 0 ;
+    vfr:partDe vfr:s2_aSud ;
+    vfr:reservePrevueMin 60 ;
+    vfr:visibiliteM 3000 .
+
+vfr:s3_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s3_t1 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeJour,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolSolEnVue,
+        vfr:VolVFR,
+        vfr:VolVFRSpecialAccorde,
+        owl:NamedIndividual ;
+    rdfs:label "S3 Depart de CTR, plafond 1000 ft, VFR special accorde"@fr ;
+    vfr:aObtenuClairancePour vfr:s3_eCTR ;
+    vfr:aPourTroncon vfr:s3_t1 ;
+    vfr:carburantMin 120 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 300 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s3_p1 ;
+    vfr:nombrePassagers 0 ;
+    vfr:partDe vfr:s3_aNord ;
+    vfr:reservePrevueMin 60 ;
+    vfr:visibiliteM 3000 .
+
+vfr:s4_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s4_t1 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeJour,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolSolEnVue,
+        vfr:VolVFR,
+        owl:NamedIndividual ;
+    rdfs:label "S4 Meme depart sans clairance VFR special"@fr ;
+    vfr:aObtenuClairancePour vfr:s4_eCTR ;
+    vfr:aPourTroncon vfr:s4_t1 ;
+    vfr:carburantMin 120 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 300 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s4_p1 ;
+    vfr:nombrePassagers 0 ;
+    vfr:partDe vfr:s4_aNord ;
+    vfr:reservePrevueMin 60 ;
+    vfr:visibiliteM 3000 .
+
+vfr:s5_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s5_t1 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeNuit,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolSolEnVue,
+        vfr:VolVFR,
+        owl:NamedIndividual ;
+    rdfs:label "S5 Vol de nuit sans qualification de nuit"@fr ;
+    vfr:aPourTroncon vfr:s5_t1 ;
+    vfr:carburantMin 120 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 1500 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s5_p1 ;
+    vfr:nombrePassagers 0 ;
+    vfr:partDe vfr:s5_aSud ;
+    vfr:reservePrevueMin 60 ;
+    vfr:visibiliteM 10000 .
+
+vfr:s6_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s6_t1 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeNuit,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolSolEnVue,
+        vfr:VolVFR,
+        owl:NamedIndividual ;
+    rdfs:label "S6 Vol de nuit avec qualification de nuit"@fr ;
+    vfr:aPourTroncon vfr:s6_t1 ;
+    vfr:carburantMin 120 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 1500 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s6_p1 ;
+    vfr:nombrePassagers 0 ;
+    vfr:partDe vfr:s6_aSud ;
+    vfr:reservePrevueMin 60 ;
+    vfr:visibiliteM 10000 .
+
+vfr:s7_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s7_t1 vfr:s7_t2 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeJour,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolSolEnVue,
+        vfr:VolVFR,
+        owl:NamedIndividual ;
+    rdfs:label "S7 Classe G puis classe D, sans clairance"@fr ;
+    vfr:aPourTroncon vfr:s7_t1,
+        vfr:s7_t2 ;
+    vfr:carburantMin 120 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 1500 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s7_p1 ;
+    vfr:nombrePassagers 0 ;
+    vfr:partDe vfr:s7_aSud ;
+    vfr:reservePrevueMin 60 ;
+    vfr:visibiliteM 10000 .
+
+vfr:s8_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s8_t1 vfr:s8_t2 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeJour,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolSolEnVue,
+        vfr:VolVFR,
+        owl:NamedIndividual ;
+    rdfs:label "S8 Classe G puis classe D, avec clairance"@fr ;
+    vfr:aObtenuClairancePour vfr:s8_eEst ;
+    vfr:aPourTroncon vfr:s8_t1,
+        vfr:s8_t2 ;
+    vfr:carburantMin 120 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 1500 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s8_p1 ;
+    vfr:nombrePassagers 0 ;
+    vfr:partDe vfr:s8_aSud ;
+    vfr:reservePrevueMin 60 ;
+    vfr:visibiliteM 10000 .
+
+vfr:s9_v1 a [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:oneOf ( vfr:s9_t1 ) ] ;
+            owl:onProperty vfr:aPourTroncon ],
+        vfr:VolDeJour,
+        vfr:VolHorsNuages,
+        vfr:VolRadioABord,
+        vfr:VolSolEnVue,
+        vfr:VolVFR,
+        owl:NamedIndividual ;
+    rdfs:label "S9 Passagers, 1 seul atterrissage en 90 jours"@fr ;
+    vfr:aPourTroncon vfr:s9_t1 ;
+    vfr:carburantMin 120 ;
+    vfr:distanceHorizontaleNuagesM 3000 ;
+    vfr:distanceVerticaleNuagesFt 1500 ;
+    vfr:dureeMin 60 ;
+    vfr:estPilotePar vfr:s9_p1 ;
+    vfr:nombrePassagers 2 ;
+    vfr:partDe vfr:s9_aSud ;
+    vfr:reservePrevueMin 60 ;
+    vfr:visibiliteM 10000 .
+
+vfr:utiliseAeronef a owl:ObjectProperty ;
+    rdfs:label "utilise l'aeronef"@fr ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range vfr:Aeronef .
+
+vfr:valideJusquau a owl:DatatypeProperty ;
+    rdfs:domain vfr:Document ;
+    rdfs:range xsd:dateTime .
+
+vfr:visibiliteKm a owl:DatatypeProperty ;
+    rdfs:domain vfr:ObservationMeteo ;
+    rdfs:range xsd:decimal .
+
+vfr:AerodromePlafondAuMoins1500ft a owl:Class ;
+    rdfs:label "Seuil : plafond >= 1500 ft (R11)"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Aerodrome [ a owl:Restriction ;
+                        owl:onProperty vfr:plafondAerodromeFt ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:integer ;
+                                owl:withRestrictions ( [ xsd:minInclusive 1500 ] ) ] ] ) ] .
+
+vfr:AerodromePlafondAuMoins600ft a owl:Class ;
+    rdfs:label "Seuil : plafond >= 600 ft (R13)"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Aerodrome [ a owl:Restriction ;
+                        owl:onProperty vfr:plafondAerodromeFt ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:integer ;
+                                owl:withRestrictions ( [ xsd:minInclusive 600 ] ) ] ] ) ] .
+
+vfr:AerodromeVisibiliteSolAuMoins1500m a owl:Class ;
+    rdfs:label "Seuil : visibilite sol >= 1500 m (R13)"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Aerodrome [ a owl:Restriction ;
+                        owl:onProperty vfr:visibiliteSolM ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:integer ;
+                                owl:withRestrictions ( [ xsd:minInclusive 1500 ] ) ] ] ) ] .
+
+vfr:AerodromeVisibiliteSolAuMoins5000m a owl:Class ;
+    rdfs:label "Seuil : visibilite sol >= 5000 m (R11)"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Aerodrome [ a owl:Restriction ;
+                        owl:onProperty vfr:visibiliteSolM ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:integer ;
+                                owl:withRestrictions ( [ xsd:minInclusive 5000 ] ) ] ] ) ] .
+
+vfr:Avion a owl:Class ;
+    rdfs:label "Avion"@fr ;
+    rdfs:subClassOf vfr:Aeronef .
+
+vfr:EspaceAvecClairance a owl:Class ;
+    rdfs:label "Espace avec clairance obligatoire"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:unionOf ( vfr:EspaceClasseB vfr:EspaceClasseC vfr:EspaceClasseD ) ] .
+
+vfr:EspaceClasseF a owl:Class ;
+    rdfs:label "Classe F"@fr ;
+    rdfs:subClassOf vfr:EspaceNonControle ;
+    owl:disjointWith vfr:EspaceClasseG .
+
+vfr:Helicoptere a owl:Class ;
+    rdfs:label "Helicoptere"@fr ;
+    rdfs:subClassOf vfr:Aeronef .
+
+vfr:VolAutorise a owl:Class ;
+    rdfs:label "R23 : vol autorise"@fr ;
+    rdfs:subClassOf vfr:Conclusion,
+        vfr:Vol .
+
+vfr:VolEspaceOK a owl:Class ;
+    rdfs:label "R16b : espace OK (tous les troncons sont accessibles)"@fr ;
+    rdfs:comment "R16b du rendu 3, ecrite en OWL car SWRL ne sait pas dire 'pour tout'. Chaque vol declare la liste complete de ses troncons."@fr ;
+    rdfs:subClassOf vfr:Conclusion ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Vol [ a owl:Restriction ;
+                        owl:allValuesFrom vfr:TronconAccessible ;
+                        owl:onProperty vfr:aPourTroncon ] ) ] .
+
+vfr:VolNuagesAuMoins1000ftVertical a owl:Class ;
+    rdfs:label "Seuil : 1000 ft des nuages (R8)"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Vol [ a owl:Restriction ;
+                        owl:onProperty vfr:distanceVerticaleNuagesFt ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:integer ;
+                                owl:withRestrictions ( [ xsd:minInclusive 1000 ] ) ] ] ) ] .
+
+vfr:VolNuagesAuMoins1500mHorizontal a owl:Class ;
+    rdfs:label "Seuil : 1500 m des nuages (R8)"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Vol [ a owl:Restriction ;
+                        owl:onProperty vfr:distanceHorizontaleNuagesM ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:integer ;
+                                owl:withRestrictions ( [ xsd:minInclusive 1500 ] ) ] ] ) ] .
+
+vfr:VolReserveAuMoins30min a owl:Class ;
+    rdfs:label "Seuil : reserve >= 30 min (R21)"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Vol [ a owl:Restriction ;
+                        owl:onProperty vfr:reservePrevueMin ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:integer ;
+                                owl:withRestrictions ( [ xsd:minInclusive 30 ] ) ] ] ) ] .
+
+vfr:VolReserveAuMoins45min a owl:Class ;
+    rdfs:label "Seuil : reserve >= 45 min (R22)"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Vol [ a owl:Restriction ;
+                        owl:onProperty vfr:reservePrevueMin ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:integer ;
+                                owl:withRestrictions ( [ xsd:minInclusive 45 ] ) ] ] ) ] .
+
+vfr:VolVFRInterdit a owl:Class ;
+    rdfs:label "Vol VFR interdit (classe A)"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:VolVFR [ a owl:Restriction ;
+                        owl:onProperty vfr:traverse ;
+                        owl:someValuesFrom vfr:EspaceClasseA ] ) ] .
+
+vfr:VolVisibiliteAuMoins5000m a owl:Class ;
+    rdfs:label "Seuil : visibilite >= 5000 m (R7)"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Vol [ a owl:Restriction ;
+                        owl:onProperty vfr:visibiliteM ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:integer ;
+                                owl:withRestrictions ( [ xsd:minInclusive 5000 ] ) ] ] ) ] .
+
+vfr:aObtenuClairancePour a owl:ObjectProperty ;
+    rdfs:label "a obtenu une clairance pour"@fr ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range vfr:EspaceAerien .
+
+vfr:aPourQualification a owl:ObjectProperty ;
+    rdfs:range vfr:Qualification ;
+    rdfs:subPropertyOf vfr:possede .
+
+vfr:atterrissages90j a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "decollages et atterrissages dans les 90 derniers jours"@fr ;
+    rdfs:domain vfr:Pilote ;
+    rdfs:range xsd:integer .
+
+vfr:distanceHorizontaleNuagesM a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "distance horizontale aux nuages (m)"@fr ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range xsd:integer .
+
+vfr:distanceVerticaleNuagesFt a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "distance verticale aux nuages (ft)"@fr ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range xsd:integer .
+
+vfr:s10_aSud a vfr:Aerodrome,
+        vfr:AerodromeHorsCTR,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 3000 ;
+    vfr:visibiliteSolM 10000 .
+
+vfr:s10_eSud a vfr:EspaceClasseG,
+        owl:NamedIndividual .
+
+vfr:s10_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:atterrissages90j 5 .
+
+vfr:s11_aSud a vfr:Aerodrome,
+        vfr:AerodromeHorsCTR,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 3000 ;
+    vfr:visibiliteSolM 10000 .
+
+vfr:s11_eSud a vfr:EspaceClasseG,
+        owl:NamedIndividual .
+
+vfr:s11_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:atterrissages90j 5 .
+
+vfr:s12_aSud a vfr:Aerodrome,
+        vfr:AerodromeHorsCTR,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 3000 ;
+    vfr:visibiliteSolM 10000 .
+
+vfr:s12_eA a vfr:EspaceClasseA,
+        owl:NamedIndividual .
+
+vfr:s12_eSud a vfr:EspaceClasseG,
+        owl:NamedIndividual .
+
+vfr:s12_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:atterrissages90j 5 .
+
+vfr:s13_aSud a vfr:Aerodrome,
+        vfr:AerodromeHorsCTR,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 3000 ;
+    vfr:visibiliteSolM 10000 .
+
+vfr:s13_eSud a vfr:EspaceClasseG,
+        owl:NamedIndividual .
+
+vfr:s13_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:atterrissages90j 5 .
+
+vfr:s14_aSud a vfr:Aerodrome,
+        vfr:AerodromeHorsCTR,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 3000 ;
+    vfr:visibiliteSolM 10000 .
+
+vfr:s14_eE a vfr:EspaceClasseE,
+        owl:NamedIndividual .
+
+vfr:s14_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:atterrissages90j 5 .
+
+vfr:s15_aSud a vfr:Aerodrome,
+        vfr:AerodromeHorsCTR,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 3000 ;
+    vfr:visibiliteSolM 10000 .
+
+vfr:s15_eE a vfr:EspaceClasseE,
+        owl:NamedIndividual .
+
+vfr:s15_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:atterrissages90j 5 .
+
+vfr:s1_aSud a vfr:Aerodrome,
+        vfr:AerodromeHorsCTR,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 3000 ;
+    vfr:visibiliteSolM 10000 .
+
+vfr:s1_eSud a vfr:EspaceClasseG,
+        owl:NamedIndividual .
+
+vfr:s1_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:atterrissages90j 5 .
+
+vfr:s2_aSud a vfr:Aerodrome,
+        vfr:AerodromeHorsCTR,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 3000 ;
+    vfr:visibiliteSolM 10000 .
+
+vfr:s2_eSud a vfr:EspaceClasseG,
+        owl:NamedIndividual .
+
+vfr:s2_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:atterrissages90j 5 .
+
+vfr:s3_aNord a vfr:Aerodrome,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 1000 ;
+    vfr:situeDans vfr:s3_eCTR ;
+    vfr:visibiliteSolM 3000 .
+
+vfr:s3_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:atterrissages90j 5 .
+
+vfr:s4_aNord a vfr:Aerodrome,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 1000 ;
+    vfr:situeDans vfr:s4_eCTR ;
+    vfr:visibiliteSolM 3000 .
+
+vfr:s4_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:atterrissages90j 5 .
+
+vfr:s5_aSud a vfr:Aerodrome,
+        vfr:AerodromeHorsCTR,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 3000 ;
+    vfr:visibiliteSolM 10000 .
+
+vfr:s5_eSud a vfr:EspaceClasseG,
+        owl:NamedIndividual .
+
+vfr:s5_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:atterrissages90j 5 .
+
+vfr:s6_aSud a vfr:Aerodrome,
+        vfr:AerodromeHorsCTR,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 3000 ;
+    vfr:visibiliteSolM 10000 .
+
+vfr:s6_eSud a vfr:EspaceClasseG,
+        owl:NamedIndividual .
+
+vfr:s6_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:aPourQualification vfr:s6_qualif_nuit ;
+    vfr:atterrissages90j 5 .
+
+vfr:s6_qualif_nuit a vfr:QualificationNuit,
+        owl:NamedIndividual .
+
+vfr:s7_aSud a vfr:Aerodrome,
+        vfr:AerodromeHorsCTR,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 3000 ;
+    vfr:visibiliteSolM 10000 .
+
+vfr:s7_eEst a vfr:EspaceClasseD,
+        owl:NamedIndividual .
+
+vfr:s7_eSud a vfr:EspaceClasseG,
+        owl:NamedIndividual .
+
+vfr:s7_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:atterrissages90j 5 .
+
+vfr:s8_aSud a vfr:Aerodrome,
+        vfr:AerodromeHorsCTR,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 3000 ;
+    vfr:visibiliteSolM 10000 .
+
+vfr:s8_eSud a vfr:EspaceClasseG,
+        owl:NamedIndividual .
+
+vfr:s8_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:atterrissages90j 5 .
+
+vfr:s9_aSud a vfr:Aerodrome,
+        vfr:AerodromeHorsCTR,
+        owl:NamedIndividual ;
+    vfr:plafondAerodromeFt 3000 ;
+    vfr:visibiliteSolM 10000 .
+
+vfr:s9_eSud a vfr:EspaceClasseG,
+        owl:NamedIndividual .
+
+vfr:s9_p1 a vfr:Pilote,
+        vfr:PiloteLicenceValide,
+        vfr:PiloteMedicalValide,
+        owl:NamedIndividual ;
+    vfr:atterrissages90j 1 .
+
+vfr:situeDans a owl:ObjectProperty ;
+    rdfs:label "est situe dans"@fr ;
+    rdfs:domain vfr:Aerodrome ;
+    rdfs:range vfr:EspaceAerien .
+
+vfr:visibiliteM a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "visibilite en vol (m)"@fr ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range xsd:integer .
+
+vfr:CertificatMedical a owl:Class ;
+    rdfs:label "Certificat medical"@fr ;
+    rdfs:subClassOf vfr:Document .
+
+vfr:EspaceClasseB a owl:Class ;
+    rdfs:label "Classe B"@fr ;
+    rdfs:subClassOf vfr:EspaceControle .
+
+vfr:EspaceClasseC a owl:Class ;
+    rdfs:label "Classe C"@fr ;
+    rdfs:subClassOf vfr:EspaceControle .
+
+vfr:Licence a owl:Class ;
+    rdfs:label "Licence de pilote"@fr ;
+    rdfs:subClassOf vfr:Document .
+
+vfr:Personne a owl:Class ;
+    rdfs:label "Personne"@fr .
+
+vfr:PiloteAvecExperienceRecente a owl:Class ;
+    rdfs:label "Pilote avec experience recente (peut emmener des passagers)"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Pilote [ a owl:Restriction ;
+                        owl:onProperty vfr:atterrissages90j ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:integer ;
+                                owl:withRestrictions ( [ xsd:minInclusive 3 ] ) ] ] ) ] .
+
+vfr:PiloteQualifieNuit a owl:Class ;
+    rdfs:label "Pilote qualifie vol de nuit"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Pilote [ a owl:Restriction ;
+                        owl:onProperty vfr:aPourQualification ;
+                        owl:someValuesFrom vfr:QualificationNuit ] ) ] .
+
+vfr:QualificationNuit a owl:Class ;
+    rdfs:label "Qualification vol de nuit"@fr ;
+    rdfs:subClassOf vfr:Qualification .
+
+vfr:TronconAccessible a owl:Class ;
+    rdfs:label "R16a : troncon accessible"@fr ;
+    rdfs:subClassOf vfr:Conclusion,
+        vfr:Troncon .
+
+vfr:VolAvecPassagers a owl:Class ;
+    rdfs:label "Vol avec passagers"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Vol [ a owl:Restriction ;
+                        owl:onProperty vfr:nombrePassagers ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:integer ;
+                                owl:withRestrictions ( [ xsd:minInclusive 1 ] ) ] ] ) ] .
+
+vfr:VolDistanceNuagesExigee a owl:Class ;
+    rdfs:label "R4 : distance aux nuages exigee"@fr ;
+    rdfs:subClassOf vfr:Conclusion,
+        vfr:Vol .
+
+vfr:VolHorsNuagesSolEnVueExige a owl:Class ;
+    rdfs:label "R5 : hors nuages et sol en vue exige"@fr ;
+    rdfs:subClassOf vfr:Conclusion,
+        vfr:Vol .
+
+vfr:VolMinimaDepartExiges a owl:Class ;
+    rdfs:label "R6 : minima de depart exiges"@fr ;
+    rdfs:subClassOf vfr:Conclusion,
+        vfr:Vol .
+
+vfr:VolSansPassager a owl:Class ;
+    rdfs:label "Vol sans passager"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Vol [ a owl:Restriction ;
+                        owl:hasValue 0 ;
+                        owl:onProperty vfr:nombrePassagers ] ) ] .
+
+vfr:VolVFRSpecialAccorde a owl:Class ;
+    rdfs:label "Vol avec clairance VFR special"@fr ;
+    rdfs:subClassOf vfr:Vol .
+
+vfr:VolVisibiliteSuffisante a owl:Class ;
+    rdfs:label "R7 : visibilite suffisante"@fr ;
+    rdfs:subClassOf vfr:Conclusion,
+        vfr:Vol .
+
+vfr:dansEspace a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "dans l'espace"@fr ;
+    rdfs:domain vfr:Troncon ;
+    rdfs:range vfr:EspaceAerien .
+
+vfr:exigeClairancePour a owl:ObjectProperty ;
+    rdfs:label "R1 : clairance exigee pour cet espace"@fr ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range vfr:EspaceAerien .
+
+vfr:nombrePassagers a owl:DatatypeProperty ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range xsd:integer .
+
+vfr:plafondAerodromeFt a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "plafond a l'aerodrome (ft)"@fr ;
+    rdfs:domain vfr:Aerodrome ;
+    rdfs:range xsd:integer .
+
+vfr:reservePrevueMin a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "reserve prevue = carburant - duree (min)"@fr ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range xsd:integer .
+
+vfr:s10_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s10_eSud .
+
+vfr:s11_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s11_eSud .
+
+vfr:s12_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s12_eSud .
+
+vfr:s12_t2 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s12_eA .
+
+vfr:s13_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s13_eSud .
+
+vfr:s14_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s14_eE .
+
+vfr:s15_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s15_eE .
+
+vfr:s1_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s1_eSud .
+
+vfr:s2_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s2_eSud .
+
+vfr:s3_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s3_eCTR .
+
+vfr:s4_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s4_eCTR .
+
+vfr:s5_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s5_eSud .
+
+vfr:s6_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s6_eSud .
+
+vfr:s7_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s7_eSud .
+
+vfr:s7_t2 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s7_eEst .
+
+vfr:s8_eEst a vfr:EspaceClasseD,
+        owl:NamedIndividual .
+
+vfr:s8_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s8_eSud .
+
+vfr:s8_t2 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s8_eEst .
+
+vfr:s9_t1 a vfr:Troncon,
+        owl:NamedIndividual ;
+    vfr:dansEspace vfr:s9_eSud .
+
+vfr:visibiliteSolM a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "visibilite au sol a l'aerodrome (m)"@fr ;
+    rdfs:domain vfr:Aerodrome ;
+    rdfs:range xsd:integer .
+
+vfr:EspaceLibreAcces a owl:Class ;
+    rdfs:label "Espace libre d'acces en VFR"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:unionOf ( vfr:EspaceClasseE vfr:EspaceClasseF vfr:EspaceClasseG ) ] .
+
+vfr:Qualification a owl:Class ;
+    rdfs:label "Qualification"@fr ;
+    rdfs:subClassOf vfr:Document .
+
+vfr:VolCarburantOK a owl:Class ;
+    rdfs:label "R21, R22 : carburant OK"@fr ;
+    rdfs:subClassOf vfr:Conclusion,
+        vfr:Vol .
+
+vfr:VolDepartOK a owl:Class ;
+    rdfs:label "R10, R11 : depart OK"@fr ;
+    rdfs:subClassOf vfr:Conclusion,
+        vfr:Vol .
+
+vfr:VolEmportOK a owl:Class ;
+    rdfs:label "R19, R20 : emport OK"@fr ;
+    rdfs:subClassOf vfr:Conclusion,
+        vfr:Vol .
+
+vfr:VolMeteoOK a owl:Class ;
+    rdfs:label "R12, R13 : meteo OK"@fr ;
+    rdfs:subClassOf vfr:Conclusion,
+        vfr:Vol .
+
+vfr:VolNuagesOK a owl:Class ;
+    rdfs:label "R8, R9 : nuages OK"@fr ;
+    rdfs:subClassOf vfr:Conclusion,
+        vfr:Vol .
+
+vfr:VolPiloteOK a owl:Class ;
+    rdfs:label "R17, R18 : pilote OK"@fr ;
+    rdfs:subClassOf vfr:Conclusion,
+        vfr:Vol .
+
+vfr:ZoneDeControle a owl:Class ;
+    rdfs:label "Zone de controle (CTR)"@fr ;
+    rdfs:subClassOf vfr:EspaceControle .
+
+vfr:aAccesA a owl:ObjectProperty ;
+    rdfs:label "R14, R15 : le vol a acces a cet espace"@fr ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range vfr:EspaceAerien .
+
+vfr:possede a owl:ObjectProperty ;
+    rdfs:label "possede"@fr ;
+    rdfs:domain vfr:Pilote ;
+    rdfs:range vfr:Document .
+
+vfr:s3_eCTR a vfr:EspaceClasseD,
+        vfr:ZoneDeControle,
+        owl:NamedIndividual .
+
+vfr:s4_eCTR a vfr:EspaceClasseD,
+        vfr:ZoneDeControle,
+        owl:NamedIndividual .
+
+vfr:AerodromeControle a owl:Class ;
+    rdfs:label "Aerodrome controle"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( vfr:Aerodrome [ a owl:Restriction ;
+                        owl:onProperty vfr:situeDans ;
+                        owl:someValuesFrom vfr:ZoneDeControle ] ) ] .
+
+vfr:Aeronef a owl:Class ;
+    rdfs:label "Aeronef"@fr .
+
+vfr:ObservationMeteo a owl:Class ;
+    rdfs:label "Observation meteo (METAR)"@fr .
+
+vfr:EspaceClasseA a owl:Class ;
+    rdfs:label "Classe A"@fr ;
+    rdfs:subClassOf vfr:EspaceControle .
+
+vfr:EspaceNonControle a owl:Class ;
+    rdfs:label "Espace non controle"@fr ;
+    rdfs:subClassOf vfr:EspaceAerien .
+
+vfr:estPilotePar a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "est pilote par"@fr ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range vfr:Pilote .
+
+vfr:partDe a owl:ObjectProperty ;
+    rdfs:label "part de"@fr ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range vfr:Aerodrome .
+
+<urn:swrl#t> a swrl:Variable .
+
+vfr:Document a owl:Class ;
+    rdfs:label "Document"@fr .
+
+vfr:EspaceClasseE a owl:Class ;
+    rdfs:label "Classe E"@fr ;
+    rdfs:subClassOf vfr:EspaceControle .
+
+vfr:VolDeNuit a owl:Class ;
+    rdfs:label "Vol de nuit"@fr ;
+    rdfs:subClassOf vfr:Vol .
+
+vfr:EspaceClasseD a owl:Class ;
+    rdfs:label "Classe D"@fr ;
+    rdfs:subClassOf vfr:EspaceControle .
+
+vfr:traverse a owl:ObjectProperty ;
+    rdfs:label "traverse"@fr ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range vfr:EspaceAerien .
+
+vfr:EspaceAerien a owl:Class ;
+    rdfs:label "Espace aerien"@fr .
+
+<urn:swrl#p> a swrl:Variable .
+
+vfr:EspaceControle a owl:Class ;
+    rdfs:label "Espace controle"@fr ;
+    rdfs:subClassOf vfr:EspaceAerien ;
+    owl:disjointWith vfr:EspaceNonControle .
+
+<urn:swrl#a> a swrl:Variable .
+
+vfr:Conclusion a owl:Class ;
+    rdfs:label "Conclusion d'une regle"@fr ;
+    rdfs:comment "Regroupe les classes que seules les regles SWRL remplissent."@fr .
+
+vfr:AerodromeHorsCTR a owl:Class ;
+    rdfs:label "Aerodrome hors CTR"@fr ;
+    rdfs:subClassOf vfr:Aerodrome ;
+    owl:disjointWith vfr:AerodromeControle .
+
+vfr:EspaceClasseG a owl:Class ;
+    rdfs:label "Classe G"@fr ;
+    rdfs:subClassOf vfr:EspaceNonControle .
+
+vfr:VolDeJour a owl:Class ;
+    rdfs:label "Vol de jour"@fr ;
+    rdfs:subClassOf vfr:Vol ;
+    owl:disjointWith vfr:VolDeNuit .
+
+vfr:VolSolEnVue a owl:Class ;
+    rdfs:label "Vol avec le sol en vue"@fr ;
+    rdfs:subClassOf vfr:Vol .
+
+vfr:VolHorsNuages a owl:Class ;
+    rdfs:label "Vol hors des nuages"@fr ;
+    rdfs:subClassOf vfr:Vol .
+
+vfr:VolRadioABord a owl:Class ;
+    rdfs:label "Vol avec radio a bord"@fr ;
+    rdfs:subClassOf vfr:Vol .
+
+vfr:VolVFR a owl:Class ;
+    rdfs:label "Vol VFR"@fr ;
+    rdfs:subClassOf vfr:Vol .
+
+vfr:PiloteLicenceValide a owl:Class ;
+    rdfs:label "Pilote a licence valide"@fr ;
+    rdfs:subClassOf vfr:Pilote .
+
+vfr:PiloteMedicalValide a owl:Class ;
+    rdfs:label "Pilote a certificat medical valide"@fr ;
+    rdfs:subClassOf vfr:Pilote .
+
+vfr:aPourTroncon a owl:ObjectProperty ;
+    rdfs:label "a pour troncon"@fr ;
+    rdfs:domain vfr:Vol ;
+    rdfs:range vfr:Troncon .
+
+vfr:Troncon a owl:Class ;
+    rdfs:label "Troncon de vol"@fr ;
+    rdfs:comment "Partie d'un vol dans un seul espace aerien."@fr .
+
+vfr:Pilote a owl:Class ;
+    rdfs:label "Pilote"@fr ;
+    rdfs:subClassOf vfr:Personne .
+
+vfr:Aerodrome a owl:Class ;
+    rdfs:label "Aerodrome"@fr .
+
+<urn:swrl#e> a swrl:Variable .
+
+vfr:Vol a owl:Class ;
+    rdfs:label "Vol"@fr .
+
+<urn:swrl#v> a swrl:Variable .
+
+[] a swrl:Imp ;
+    rdfs:label "R10"^^xsd:string ;
+    rdfs:comment "depart hors CTR"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#a> ;
+                swrl:propertyPredicate vfr:partDe ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#a> ;
+                swrl:classPredicate vfr:AerodromeHorsCTR ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolDepartOK ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R7"^^xsd:string ;
+    rdfs:comment "au moins 5 km de visibilite"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:Vol ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolVisibiliteAuMoins5000m ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolVisibiliteSuffisante ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R5"^^xsd:string ;
+    rdfs:comment "hors espace controle, rester hors des nuages et voir le sol"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#e> ;
+                swrl:propertyPredicate vfr:traverse ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceNonControle ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolHorsNuagesSolEnVueExige ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R4"^^xsd:string ;
+    rdfs:comment "en espace controle, distance aux nuages exigee"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#e> ;
+                swrl:propertyPredicate vfr:traverse ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceControle ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolDistanceNuagesExigee ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R17"^^xsd:string ;
+    rdfs:comment "de jour : licence et certificat medical valides"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#p> ;
+                swrl:propertyPredicate vfr:estPilotePar ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolDeJour ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#p> ;
+                swrl:classPredicate vfr:PiloteLicenceValide ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#p> ;
+                swrl:classPredicate vfr:PiloteMedicalValide ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolPiloteOK ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R15"^^xsd:string ;
+    rdfs:comment "clairance obtenue et radio a bord"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#e> ;
+                swrl:propertyPredicate vfr:exigeClairancePour ] [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#e> ;
+                swrl:propertyPredicate vfr:aObtenuClairancePour ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolRadioABord ] ) ;
+    swrl:head ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#e> ;
+                swrl:propertyPredicate vfr:aAccesA ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R16a"^^xsd:string ;
+    rdfs:comment "un troncon est accessible si le vol a acces a son espace (R16b est une definition OWL)"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#t> ;
+                swrl:propertyPredicate vfr:aPourTroncon ] [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#t> ;
+                swrl:argument2 <urn:swrl#e> ;
+                swrl:propertyPredicate vfr:dansEspace ] [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#e> ;
+                swrl:propertyPredicate vfr:aAccesA ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#t> ;
+                swrl:classPredicate vfr:TronconAccessible ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R18"^^xsd:string ;
+    rdfs:comment "de nuit : qualification de nuit, licence et medical valides"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#p> ;
+                swrl:propertyPredicate vfr:estPilotePar ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolDeNuit ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#p> ;
+                swrl:classPredicate vfr:PiloteQualifieNuit ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#p> ;
+                swrl:classPredicate vfr:PiloteLicenceValide ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#p> ;
+                swrl:classPredicate vfr:PiloteMedicalValide ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolPiloteOK ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R21"^^xsd:string ;
+    rdfs:comment "de jour : trajet plus 30 minutes de reserve"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolDeJour ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolReserveAuMoins30min ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolCarburantOK ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R3"^^xsd:string ;
+    rdfs:comment "la classe G est libre d'acces en VFR"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceClasseG ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceLibreAcces ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R1"^^xsd:string ;
+    rdfs:comment "en classe D, une clairance est exigee"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#e> ;
+                swrl:propertyPredicate vfr:traverse ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceClasseD ] ) ;
+    swrl:head ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#e> ;
+                swrl:propertyPredicate vfr:exigeClairancePour ] ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( vfr:Aeronef vfr:Personne vfr:Document vfr:Aerodrome vfr:ObservationMeteo vfr:Vol vfr:EspaceAerien ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R19"^^xsd:string ;
+    rdfs:comment "aucun passager"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolSansPassager ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolEmportOK ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R9"^^xsd:string ;
+    rdfs:comment "hors nuages et sol en vue"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolHorsNuagesSolEnVueExige ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolHorsNuages ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolSolEnVue ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolNuagesOK ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R13"^^xsd:string ;
+    rdfs:comment "VFR special accorde dans la CTR"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#a> ;
+                swrl:propertyPredicate vfr:partDe ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#a> ;
+                swrl:classPredicate vfr:AerodromeControle ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#a> ;
+                swrl:classPredicate vfr:AerodromePlafondAuMoins600ft ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#a> ;
+                swrl:classPredicate vfr:AerodromeVisibiliteSolAuMoins1500m ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolVFRSpecialAccorde ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolMeteoOK ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R12"^^xsd:string ;
+    rdfs:comment "visibilite, nuages et depart corrects"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolVisibiliteSuffisante ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolNuagesOK ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolDepartOK ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolMeteoOK ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R6"^^xsd:string ;
+    rdfs:comment "depart d'une CTR : minima de depart exiges"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#a> ;
+                swrl:propertyPredicate vfr:partDe ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#a> ;
+                swrl:classPredicate vfr:AerodromeControle ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolMinimaDepartExiges ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R8"^^xsd:string ;
+    rdfs:comment "1500 m et 1000 ft des nuages"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolDistanceNuagesExigee ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolNuagesAuMoins1500mHorizontal ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolNuagesAuMoins1000ftVertical ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolNuagesOK ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R14"^^xsd:string ;
+    rdfs:comment "espace libre d'acces"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#e> ;
+                swrl:propertyPredicate vfr:traverse ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceLibreAcces ] ) ;
+    swrl:head ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#e> ;
+                swrl:propertyPredicate vfr:aAccesA ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R26"^^xsd:string ;
+    rdfs:comment "la classe E est un espace controle"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceClasseE ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceControle ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R22"^^xsd:string ;
+    rdfs:comment "de nuit : trajet plus 45 minutes de reserve"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolDeNuit ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolReserveAuMoins45min ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolCarburantOK ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R11"^^xsd:string ;
+    rdfs:comment "plafond de 1500 ft et 5 km au sol pour partir de la CTR"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#a> ;
+                swrl:propertyPredicate vfr:partDe ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolMinimaDepartExiges ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#a> ;
+                swrl:classPredicate vfr:AerodromePlafondAuMoins1500ft ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#a> ;
+                swrl:classPredicate vfr:AerodromeVisibiliteSolAuMoins5000m ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolDepartOK ] ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( vfr:EspaceClasseA vfr:EspaceClasseB vfr:EspaceClasseC vfr:EspaceClasseD vfr:EspaceClasseE ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R25"^^xsd:string ;
+    rdfs:comment "la classe D est un espace controle"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceClasseD ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceControle ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R24"^^xsd:string ;
+    rdfs:comment "la classe A est un espace controle"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceClasseA ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceControle ] ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( vfr:Avion vfr:Helicoptere ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R20"^^xsd:string ;
+    rdfs:comment "passagers et au moins 3 atterrissages en 90 jours"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#p> ;
+                swrl:propertyPredicate vfr:estPilotePar ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolAvecPassagers ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#p> ;
+                swrl:classPredicate vfr:PiloteAvecExperienceRecente ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolEmportOK ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R23"^^xsd:string ;
+    rdfs:comment "toutes les conditions sont reunies"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolMeteoOK ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolEspaceOK ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolPiloteOK ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolEmportOK ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolCarburantOK ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolAutorise ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "T0"^^xsd:string ;
+    rdfs:comment "le vol traverse l'espace de chacun de ses troncons"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#t> ;
+                swrl:propertyPredicate vfr:aPourTroncon ] [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#t> ;
+                swrl:argument2 <urn:swrl#e> ;
+                swrl:propertyPredicate vfr:dansEspace ] ) ;
+    swrl:head ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#e> ;
+                swrl:propertyPredicate vfr:traverse ] ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( vfr:Licence vfr:CertificatMedical vfr:Qualification ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R2"^^xsd:string ;
+    rdfs:comment "la classe E est libre d'acces en VFR"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceClasseE ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceLibreAcces ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R27"^^xsd:string ;
+    rdfs:comment "la classe G n'est pas controlee"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceClasseG ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceNonControle ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R28"^^xsd:string ;
+    rdfs:comment "la classe A est interdite en VFR (meme idee que la classe definie VolVFRInterdit)"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:argument2 <urn:swrl#e> ;
+                swrl:propertyPredicate vfr:traverse ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#e> ;
+                swrl:classPredicate vfr:EspaceClasseA ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#v> ;
+                swrl:classPredicate vfr:VolVFRInterdit ] ) .
+

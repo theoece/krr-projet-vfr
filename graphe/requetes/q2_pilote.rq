@@ -1,0 +1,18 @@
+# Question 3 de la fiche : le pilote a-t-il le droit de faire ce vol ?
+# Documents valides a la date du vol, experience recente si passagers, qualification si vol de nuit.
+PREFIX vfr:  <http://ece.fr/krr/vfr#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?vol ?pilote ?documentsValides ?passagersAutorises ?nuitAutorisee
+WHERE {
+  ?v a vfr:VolVFR ; rdfs:label ?vol ; vfr:estPilotePar ?p ;
+     vfr:dateDuVol ?date ; vfr:nombrePassagers ?n .
+  ?p rdfs:label ?pilote ; vfr:atterrissages90j ?att ;
+     vfr:aPourLicence ?lic ; vfr:aPourCertificatMedical ?med .
+  ?lic vfr:valideJusquau ?finLicence .
+  ?med vfr:valideJusquau ?finMedical .
+  BIND(?finLicence >= ?date && ?finMedical >= ?date AS ?documentsValides)
+  BIND(?n = 0 || ?att >= 3 AS ?passagersAutorises)
+  BIND(!EXISTS { ?v a vfr:VolDeNuit } || EXISTS { ?p a vfr:PiloteQualifieNuit } AS ?nuitAutorisee)
+}
+ORDER BY ?vol

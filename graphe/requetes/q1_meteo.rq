@@ -1,0 +1,21 @@
+# Question 2 de la fiche : la meteo du jour respecte-t-elle les minima, au depart et a l'arrivee ?
+# Aerodrome controle (en CTR) : 5 km et plafond 1500 ft pour le VFR,
+# 1,5 km et plafond 600 ft pour le VFR special. Hors CTR : 5 km.
+PREFIX vfr:  <http://ece.fr/krr/vfr#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?vol ?etape ?aerodrome ?visibilite ?plafond ?controle ?verdict
+WHERE {
+  ?v a vfr:VolVFR ; rdfs:label ?vol .
+  { ?v vfr:partDe ?a . BIND("depart" AS ?etape) }
+  UNION
+  { ?v vfr:arriveA ?a . BIND("arrivee" AS ?etape) }
+  ?a vfr:code ?aerodrome ; vfr:aPourMeteo ?m .
+  ?m vfr:visibiliteKm ?visibilite ; vfr:plafondFt ?plafond .
+  BIND(EXISTS { ?a a vfr:AerodromeControle } AS ?controle)
+  BIND(IF(?controle,
+          IF(?visibilite >= 5 && ?plafond >= 1500, "VFR possible",
+             IF(?visibilite >= 1.5 && ?plafond >= 600, "VFR special seulement", "refus")),
+          IF(?visibilite >= 5, "VFR possible", "refus")) AS ?verdict)
+}
+ORDER BY ?vol ?etape

@@ -1,0 +1,225 @@
+@prefix vfr:  <http://ece.fr/krr/vfr#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<http://ece.fr/krr/vfr> a owl:Ontology ;
+    rdfs:label "Ontologie du vol a vue (VFR)"@fr ;
+    rdfs:comment "Projet KRR ECE, seance 5. Vocabulaire aligne sur les 23 regles du prototype (seance 4). Modele simplifie, ne pas utiliser pour un vrai vol."@fr .
+
+#################################################################
+# Classes de base
+#################################################################
+
+vfr:Aeronef a owl:Class ; rdfs:label "Aeronef"@fr .
+vfr:Avion a owl:Class ; rdfs:subClassOf vfr:Aeronef ; rdfs:label "Avion"@fr .
+vfr:Helicoptere a owl:Class ; rdfs:subClassOf vfr:Aeronef ; rdfs:label "Helicoptere"@fr .
+[] a owl:AllDisjointClasses ; owl:members ( vfr:Avion vfr:Helicoptere ) .
+
+vfr:Personne a owl:Class ; rdfs:label "Personne"@fr .
+vfr:Pilote a owl:Class ; rdfs:subClassOf vfr:Personne ; rdfs:label "Pilote"@fr .
+
+vfr:Document a owl:Class ; rdfs:label "Document"@fr .
+vfr:Licence a owl:Class ; rdfs:subClassOf vfr:Document ; rdfs:label "Licence de pilote"@fr .
+vfr:CertificatMedical a owl:Class ; rdfs:subClassOf vfr:Document ; rdfs:label "Certificat medical"@fr .
+vfr:Qualification a owl:Class ; rdfs:subClassOf vfr:Document ; rdfs:label "Qualification"@fr .
+vfr:QualificationNuit a owl:Class ; rdfs:subClassOf vfr:Qualification ; rdfs:label "Qualification vol de nuit"@fr .
+[] a owl:AllDisjointClasses ; owl:members ( vfr:Licence vfr:CertificatMedical vfr:Qualification ) .
+
+vfr:Aerodrome a owl:Class ; rdfs:label "Aerodrome"@fr .
+vfr:ObservationMeteo a owl:Class ; rdfs:label "Observation meteo (METAR)"@fr .
+
+vfr:Vol a owl:Class ; rdfs:label "Vol"@fr .
+vfr:VolVFR a owl:Class ; rdfs:subClassOf vfr:Vol ; rdfs:label "Vol VFR"@fr .
+vfr:VolDeNuit a owl:Class ; rdfs:subClassOf vfr:Vol ; rdfs:label "Vol de nuit"@fr .
+vfr:VolDeJour a owl:Class ; rdfs:subClassOf vfr:Vol ; rdfs:label "Vol de jour"@fr .
+vfr:VolDeJour owl:disjointWith vfr:VolDeNuit .
+
+# Les grandes familles ne se melangent pas
+[] a owl:AllDisjointClasses ;
+   owl:members ( vfr:Aeronef vfr:Personne vfr:Document vfr:Aerodrome vfr:ObservationMeteo vfr:Vol vfr:EspaceAerien ) .
+
+#################################################################
+# Espaces aeriens
+#################################################################
+
+vfr:EspaceAerien a owl:Class ; rdfs:label "Espace aerien"@fr .
+vfr:EspaceControle a owl:Class ; rdfs:subClassOf vfr:EspaceAerien ; rdfs:label "Espace controle"@fr .
+vfr:EspaceNonControle a owl:Class ; rdfs:subClassOf vfr:EspaceAerien ; rdfs:label "Espace non controle"@fr .
+vfr:EspaceControle owl:disjointWith vfr:EspaceNonControle .
+
+vfr:EspaceClasseA a owl:Class ; rdfs:subClassOf vfr:EspaceControle ; rdfs:label "Classe A"@fr .
+vfr:EspaceClasseB a owl:Class ; rdfs:subClassOf vfr:EspaceControle ; rdfs:label "Classe B"@fr .
+vfr:EspaceClasseC a owl:Class ; rdfs:subClassOf vfr:EspaceControle ; rdfs:label "Classe C"@fr .
+vfr:EspaceClasseD a owl:Class ; rdfs:subClassOf vfr:EspaceControle ; rdfs:label "Classe D"@fr .
+vfr:EspaceClasseE a owl:Class ; rdfs:subClassOf vfr:EspaceControle ; rdfs:label "Classe E"@fr .
+vfr:EspaceClasseF a owl:Class ; rdfs:subClassOf vfr:EspaceNonControle ; rdfs:label "Classe F"@fr .
+vfr:EspaceClasseG a owl:Class ; rdfs:subClassOf vfr:EspaceNonControle ; rdfs:label "Classe G"@fr .
+[] a owl:AllDisjointClasses ;
+   owl:members ( vfr:EspaceClasseA vfr:EspaceClasseB vfr:EspaceClasseC vfr:EspaceClasseD vfr:EspaceClasseE ) .
+vfr:EspaceClasseF owl:disjointWith vfr:EspaceClasseG .
+
+# Une zone de controle (CTR) entoure un aerodrome. En France, c'est en general de la classe D.
+vfr:ZoneDeControle a owl:Class ; rdfs:subClassOf vfr:EspaceControle ; rdfs:label "Zone de controle (CTR)"@fr .
+
+#################################################################
+# Proprietes (roles)
+#################################################################
+
+vfr:estPilotePar a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain vfr:Vol ; rdfs:range vfr:Pilote ; rdfs:label "est pilote par"@fr .
+vfr:utiliseAeronef a owl:ObjectProperty ;
+    rdfs:domain vfr:Vol ; rdfs:range vfr:Aeronef ; rdfs:label "utilise l'aeronef"@fr .
+vfr:partDe a owl:ObjectProperty ;
+    rdfs:domain vfr:Vol ; rdfs:range vfr:Aerodrome ; rdfs:label "part de"@fr .
+vfr:arriveA a owl:ObjectProperty ;
+    rdfs:domain vfr:Vol ; rdfs:range vfr:Aerodrome ; rdfs:label "arrive a"@fr .
+vfr:traverse a owl:ObjectProperty ;
+    rdfs:domain vfr:Vol ; rdfs:range vfr:EspaceAerien ; rdfs:label "traverse"@fr .
+vfr:situeDans a owl:ObjectProperty ;
+    rdfs:domain vfr:Aerodrome ; rdfs:range vfr:EspaceAerien ; rdfs:label "est situe dans"@fr .
+vfr:aPourMeteo a owl:ObjectProperty ;
+    rdfs:domain vfr:Aerodrome ; rdfs:range vfr:ObservationMeteo ; rdfs:label "a pour meteo"@fr .
+
+vfr:possede a owl:ObjectProperty ;
+    rdfs:domain vfr:Pilote ; rdfs:range vfr:Document ; rdfs:label "possede"@fr .
+vfr:aPourLicence a owl:ObjectProperty ; rdfs:subPropertyOf vfr:possede ; rdfs:range vfr:Licence .
+vfr:aPourCertificatMedical a owl:ObjectProperty ; rdfs:subPropertyOf vfr:possede ; rdfs:range vfr:CertificatMedical .
+vfr:aPourQualification a owl:ObjectProperty ; rdfs:subPropertyOf vfr:possede ; rdfs:range vfr:Qualification .
+
+# Proprietes de donnees
+vfr:atterrissages90j a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain vfr:Pilote ; rdfs:range xsd:integer ;
+    rdfs:label "decollages et atterrissages dans les 90 derniers jours"@fr .
+vfr:valideJusquau a owl:DatatypeProperty ; rdfs:domain vfr:Document ; rdfs:range xsd:dateTime .
+vfr:visibiliteKm a owl:DatatypeProperty ; rdfs:domain vfr:ObservationMeteo ; rdfs:range xsd:decimal .
+vfr:plafondFt a owl:DatatypeProperty ; rdfs:domain vfr:ObservationMeteo ; rdfs:range xsd:integer .
+vfr:dateDuVol a owl:DatatypeProperty ; rdfs:domain vfr:Vol ; rdfs:range xsd:dateTime .
+vfr:dureeMin a owl:DatatypeProperty ; rdfs:domain vfr:Vol ; rdfs:range xsd:integer .
+vfr:carburantMin a owl:DatatypeProperty ; rdfs:domain vfr:Vol ; rdfs:range xsd:integer .
+vfr:nombrePassagers a owl:DatatypeProperty ; rdfs:domain vfr:Vol ; rdfs:range xsd:integer .
+vfr:code a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "code OACI ou identifiant"@fr .
+
+#################################################################
+# Definitions (equivalences) : le raisonneur s'en sert pour classer
+#################################################################
+
+# D1. Un espace qui demande une clairance pour le VFR, c'est la classe B, C ou D.
+vfr:EspaceAvecClairance a owl:Class ;
+    rdfs:label "Espace avec clairance obligatoire"@fr ;
+    owl:equivalentClass [ a owl:Class ; owl:unionOf ( vfr:EspaceClasseB vfr:EspaceClasseC vfr:EspaceClasseD ) ] .
+
+# D2. Un pilote qualifie de nuit est un pilote qui a une qualification de nuit.
+vfr:PiloteQualifieNuit a owl:Class ;
+    rdfs:label "Pilote qualifie vol de nuit"@fr ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( vfr:Pilote
+        [ a owl:Restriction ; owl:onProperty vfr:aPourQualification ; owl:someValuesFrom vfr:QualificationNuit ] ) ] .
+
+# D3. Un pilote avec experience recente a fait au moins 3 atterrissages en 90 jours.
+vfr:PiloteAvecExperienceRecente a owl:Class ;
+    rdfs:label "Pilote avec experience recente (peut emmener des passagers)"@fr ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( vfr:Pilote
+        [ a owl:Restriction ; owl:onProperty vfr:atterrissages90j ;
+          owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:integer ;
+                               owl:withRestrictions ( [ xsd:minInclusive 3 ] ) ] ] ) ] .
+
+# D4. Un aerodrome controle est un aerodrome situe dans une zone de controle.
+vfr:AerodromeControle a owl:Class ;
+    rdfs:label "Aerodrome controle"@fr ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( vfr:Aerodrome
+        [ a owl:Restriction ; owl:onProperty vfr:situeDans ; owl:someValuesFrom vfr:ZoneDeControle ] ) ] .
+
+# D5. Un vol avec clairance traverse au moins un espace qui en demande une.
+vfr:VolAvecClairance a owl:Class ;
+    rdfs:label "Vol qui doit obtenir une clairance"@fr ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( vfr:Vol
+        [ a owl:Restriction ; owl:onProperty vfr:traverse ; owl:someValuesFrom vfr:EspaceAvecClairance ] ) ] .
+
+# D6. Un vol VFR qui traverse une classe A est interdit.
+vfr:VolVFRInterdit a owl:Class ;
+    rdfs:label "Vol VFR interdit (classe A)"@fr ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( vfr:VolVFR
+        [ a owl:Restriction ; owl:onProperty vfr:traverse ; owl:someValuesFrom vfr:EspaceClasseA ] ) ] .
+
+# D7. Un vol de nuit conforme est pilote par un pilote qualifie de nuit.
+vfr:VolDeNuitConforme a owl:Class ;
+    rdfs:label "Vol de nuit conforme"@fr ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( vfr:VolDeNuit
+        [ a owl:Restriction ; owl:onProperty vfr:estPilotePar ; owl:someValuesFrom vfr:PiloteQualifieNuit ] ) ] .
+
+# D8. Un vol au depart d'un aerodrome controle.
+vfr:VolDepartControle a owl:Class ;
+    rdfs:label "Vol au depart d'un aerodrome controle"@fr ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( vfr:Vol
+        [ a owl:Restriction ; owl:onProperty vfr:partDe ; owl:someValuesFrom vfr:AerodromeControle ] ) ] .
+
+# D9. Un espace libre d'acces en VFR : classe E, F ou G (regles R2 et R3).
+vfr:EspaceLibreAcces a owl:Class ;
+    rdfs:label "Espace libre d'acces en VFR"@fr ;
+    owl:equivalentClass [ a owl:Class ; owl:unionOf ( vfr:EspaceClasseE vfr:EspaceClasseF vfr:EspaceClasseG ) ] .
+
+# D10. Un vol avec passagers en a au moins un (regle R20).
+vfr:VolAvecPassagers a owl:Class ;
+    rdfs:label "Vol avec passagers"@fr ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( vfr:Vol
+        [ a owl:Restriction ; owl:onProperty vfr:nombrePassagers ;
+          owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:integer ;
+                               owl:withRestrictions ( [ xsd:minInclusive 1 ] ) ] ] ) ] .
+
+# D11. Un vol sans passager a 0 passager (regle R19).
+vfr:VolSansPassager a owl:Class ;
+    rdfs:label "Vol sans passager"@fr ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( vfr:Vol
+        [ a owl:Restriction ; owl:onProperty vfr:nombrePassagers ; owl:hasValue 0 ] ) ] .
+
+# D12. Emport conforme : sans passager, ou avec passagers et un pilote avec experience recente (R19, R20).
+vfr:VolEmportConforme a owl:Class ;
+    rdfs:label "Vol dont l'emport de passagers est conforme"@fr ;
+    owl:equivalentClass [ a owl:Class ; owl:unionOf ( vfr:VolSansPassager
+        [ a owl:Class ; owl:intersectionOf ( vfr:VolAvecPassagers
+            [ a owl:Restriction ; owl:onProperty vfr:estPilotePar ; owl:someValuesFrom vfr:PiloteAvecExperienceRecente ] ) ] ) ] .
+
+#################################################################
+# Quelques individus pour tester la classification dans Protege
+#################################################################
+
+vfr:qualif_nuit_lea a vfr:QualificationNuit .
+vfr:lea a vfr:Pilote ; vfr:aPourQualification vfr:qualif_nuit_lea ; vfr:atterrissages90j 6 .
+vfr:hugo a vfr:Pilote ; vfr:atterrissages90j 1 .
+
+vfr:ctr_nord a vfr:ZoneDeControle , vfr:EspaceClasseD .
+vfr:tma_paris a vfr:EspaceClasseA .
+vfr:campagne_sud a vfr:EspaceClasseG .
+
+vfr:aerodrome_nord a vfr:Aerodrome ; vfr:situeDans vfr:ctr_nord .
+vfr:aerodrome_sud a vfr:Aerodrome ; vfr:situeDans vfr:campagne_sud .
+
+vfr:f_abcd a vfr:Avion .
+
+vfr:vol_test_1 a vfr:VolVFR , vfr:VolDeNuit ;
+    vfr:estPilotePar vfr:lea ; vfr:utiliseAeronef vfr:f_abcd ;
+    vfr:partDe vfr:aerodrome_nord ; vfr:traverse vfr:ctr_nord .
+
+vfr:vol_test_2 a vfr:VolVFR ;
+    vfr:estPilotePar vfr:hugo ; vfr:utiliseAeronef vfr:f_abcd ;
+    vfr:partDe vfr:aerodrome_sud ; vfr:traverse vfr:campagne_sud , vfr:tma_paris .
+
+# Individus alignes sur les scenarios du prototype (seance 4)
+vfr:tom a vfr:Pilote ; vfr:atterrissages90j 4 .
+vfr:espace_d_est a vfr:EspaceClasseD .
+
+vfr:vol_s1 a vfr:VolVFR , vfr:VolDeJour ; rdfs:label "S1 Balade de jour en classe G"@fr ;
+    vfr:estPilotePar vfr:lea ; vfr:partDe vfr:aerodrome_sud ; vfr:traverse vfr:campagne_sud ; vfr:nombrePassagers 0 .
+vfr:vol_s5 a vfr:VolVFR , vfr:VolDeNuit ; rdfs:label "S5 Vol de nuit sans qualification"@fr ;
+    vfr:estPilotePar vfr:tom ; vfr:partDe vfr:aerodrome_sud ; vfr:traverse vfr:campagne_sud ; vfr:nombrePassagers 0 .
+vfr:vol_s6 a vfr:VolVFR , vfr:VolDeNuit ; rdfs:label "S6 Vol de nuit avec qualification"@fr ;
+    vfr:estPilotePar vfr:lea ; vfr:partDe vfr:aerodrome_sud ; vfr:traverse vfr:campagne_sud ; vfr:nombrePassagers 0 .
+vfr:vol_s7 a vfr:VolVFR , vfr:VolDeJour ; rdfs:label "S7 Traversee d'une classe D"@fr ;
+    vfr:estPilotePar vfr:tom ; vfr:partDe vfr:aerodrome_sud ; vfr:traverse vfr:campagne_sud , vfr:espace_d_est ; vfr:nombrePassagers 0 .
+vfr:vol_s9 a vfr:VolVFR , vfr:VolDeJour ; rdfs:label "S9 Passagers, pilote sans experience recente"@fr ;
+    vfr:estPilotePar vfr:hugo ; vfr:partDe vfr:aerodrome_sud ; vfr:traverse vfr:campagne_sud ; vfr:nombrePassagers 2 .
+vfr:vol_s10 a vfr:VolVFR , vfr:VolDeJour ; rdfs:label "S10 Passagers, pilote avec experience recente"@fr ;
+    vfr:estPilotePar vfr:lea ; vfr:partDe vfr:aerodrome_sud ; vfr:traverse vfr:campagne_sud ; vfr:nombrePassagers 2 .
+vfr:vol_s12 a vfr:VolVFR , vfr:VolDeJour ; rdfs:label "S12 Vol prevu en classe A"@fr ;
+    vfr:estPilotePar vfr:lea ; vfr:partDe vfr:aerodrome_sud ; vfr:traverse vfr:tma_paris ; vfr:nombrePassagers 0 .
