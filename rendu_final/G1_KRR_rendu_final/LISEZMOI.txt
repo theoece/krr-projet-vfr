@@ -12,6 +12,12 @@ Contenu de l'archive
 - requetes_sparql/             les requêtes au format .rq (q3, q1 et q5 sont les 3 requêtes de la démo)
 - Rapport_KRR_G1.pdf           le rapport (12 pages, couverture comprise)
 - Soutenance_KRR_G1.pdf        les diapositives de la soutenance
+- code/                        tout le code Python (copie du dépôt) :
+    regles/      moteur de chaînage avant, règles R1 à R28, Datalog (regles.dl), 15 scénarios, tests
+    ontologie/   ontologie, règles SWRL, vérification avec HermiT (Java requis)
+    graphe/      données RDF, 5 requêtes SPARQL, executer_requetes.py (option --sans-inference)
+    notebook/    le notebook Colab et le script qui le génère
+  Installation : pip install clingo rdflib owlrl owlready2 ; puis voir code/README.md
 
 Lancer le notebook dans Colab : Fichier > Importer un notebook, puis Exécution > Tout exécuter.
 Le notebook télécharge les deux fichiers .ttl depuis le dépôt ; sinon, il demande de téléverser
