@@ -1,37 +1,45 @@
-# Soutenance : 10 minutes + 5 minutes de questions
+# Soutenance du lundi 14 décembre 2026 : 8 minutes + 4 minutes de questions
 
-Règle d'or : 10 minutes, c'est 10 minutes. On répète au moins une fois en conditions réelles, chrono en main.
+Règle d'or : 8 minutes, c'est 8 minutes. On passe dès que le groupe précédent a fini.
 
-Avant de passer : terminal ouvert dans `regles/`, Protégé déjà lancé avec l'ontologie chargée, un second terminal dans `graphe/`. On ne tape rien de compliqué en direct.
+## À préparer juste avant de passer
+
+1. Protégé ouvert avec `ontologie/vfr_ontologie.ttl` (File, Open), raisonneur HermiT choisi mais **pas encore lancé**.
+2. Colab ouvert avec `notebook/KRR_G1_requetes_VFR.ipynb`, **déjà exécuté une fois** (Exécution, Tout exécuter). Les fichiers .ttl téléversés sont effacés à la fermeture de Colab : relancer la cellule de chargement juste avant de passer (elle les retélécharge depuis GitHub, ou demande de les téléverser).
+3. Les diapositives en PDF, en plein écran.
+4. Plan B, dans un terminal ouvert dans `graphe/` : `python executer_requetes.py q3 --sans-inference` puis `python executer_requetes.py q3`.
 
 ## Plan minute par minute
 
-| Temps | Qui | Ce qu'on montre | Ce qu'on dit |
+| Temps | Qui | Diapo / écran | Ce qu'on dit |
 | --- | --- | --- | --- |
-| 0:00 à 1:00 | Membre 1 | Le problème | Avant chaque vol, un pilote vérifie météo, espace, papiers, avion, carburant. Les règles sont écrites mais s'enchaînent. Notre système décide et explique. |
-| 1:00 à 2:30 | Membre 1 | 3 règles | On lit R17, R20 et R25 en français puis en logique. On montre qu'elles s'enchaînent. |
-| 2:30 à 5:00 | Membre 2 | `python demo.py S1` puis `python demo.py S4` | S1 : la preuve sur 4 niveaux, personne n'a écrit "météo OK". S4 : le refus expliqué, il manque la clairance VFR spécial. |
-| 5:00 à 7:00 | Membre 3 | Protégé, Start reasoner | `vol_test_2` passe en `VolVFRInterdit`, `aerodrome_nord` en `AerodromeControle`. Rien de cela n'est écrit dans le fichier. |
-| 7:00 à 9:00 | Membre 4 | `python executer_requetes.py q5` | La synthèse des 6 vols. Un seul est autorisé, les 5 autres avec leur motif. |
-| 9:00 à 10:00 | Membre 4 | Les limites | Nombres hors des règles, monde clos, VFR spécial mal borné. Et ce qu'on a appris : sans raisonnement, notre graphe se trompait sur 2 vols sur 6. |
+| 0:00 à 1:00 | Membre 1 | Diapos 1 et 2 | Avant chaque vol, un pilote vérifie météo, espace, papiers, carburant. Les règles sont écrites mais s'enchaînent. Notre système décide et explique. Les 5 questions. |
+| 1:00 à 2:00 | Membre 1 | Diapos 3 et 4 | L'architecture. Les règles R1 à R28 sur trois étages : une règle lue en français puis en logique (R28, la classe A). |
+| 2:00 à 3:30 | Membre 2 | Protégé (diapo 5 si la démo plante) | On montre la hiérarchie et une classe définie (`EspaceAvecClairance`). Start reasoner : `vol_test_2` passe en `VolVFRInterdit`, `aerodrome_nord` en `AerodromeControle`, `lea` en `PiloteQualifieNuit`. Rien de cela n'est écrit dans le fichier. |
+| 3:30 à 6:00 | Membre 3 | Colab (diapos 6 et 7 en secours) | **Le point le plus important.** Requête « espaces contrôlés » : 0 sans inférence, 3 avec. Requête 1 (clairances) sans puis avec : la CTR de Nord passe de « accès libre » à « clairance obligatoire ». Requête 3 (synthèse) : sans inférence, V3 part avec un certificat médical expiré. |
+| 6:00 à 7:00 | Membre 4 | Diapo 8 | Résultats : 15 scénarios conformes dans les trois moteurs (Python, clingo, HermiT), 6 vols du graphe corrects. |
+| 7:00 à 8:00 | Membre 4 | Diapos 9 et 10 | Ce qu'on a appris, ce qu'on améliorerait. |
 
 ## Questions probables et réponses courtes
+
+**Pourquoi la requête change-t-elle avec l'inférence ?**
+Les données ne déclarent que la classe la plus précise (la CTR est `EspaceClasseD`). La requête demande une classe définie ou une classe mère. Seul le raisonneur relie les deux.
+
+**Pourquoi OWL RL dans Colab et HermiT dans Protégé ?**
+OWL RL s'écrit en règles, donc il tourne en Python pur, sans Java. HermiT est complet pour OWL 2 DL mais demande Java. Sur notre graphe, les classements utiles à nos requêtes sont les mêmes.
+
+**Que se passe-t-il si une donnée manque ?**
+Le moteur de règles refuse le vol : c'est l'hypothèse du monde clos (négation stratifiée, R16). OWL raisonne en monde ouvert : HermiT ne conclut jamais « refusé », il ne déduit simplement pas `VolAutorise`.
 
 **Pourquoi ne pas avoir utilisé du machine learning ?**
 Les règles existent déjà et une décision doit être justifiée. Un modèle appris ne donnerait ni l'un ni l'autre.
 
-**Que se passe-t-il si une donnée manque ?**
-Le système refuse le vol. C'est l'hypothèse du monde clos : un fait absent est traité comme faux. C'est une limite qu'on assume, et OWL raisonne en monde ouvert, donc les deux parties ne suivent pas la même logique.
-
-**Pourquoi les seuils sont dans le code et pas dans les règles ?**
-La logique propositionnelle ne compare pas des nombres. Un Datalog avec comparaisons réglerait ça.
-
 **Votre moteur termine-t-il toujours ?**
-Oui. Chaque tour ajoute au moins un fait, et le nombre de faits possibles est fini. Sans négation, l'ordre des règles ne change pas le résultat.
+Oui. Chaque tour ajoute au moins un fait, le nombre de faits possibles est fini, et la négation est stratifiée : le résultat ne dépend pas de l'ordre des règles.
 
 **Qu'est-ce qui a été le plus dur ?**
-Le VFR spécial. Notre première version refusait tous ces vols, parce qu'elle exigeait quand même les minima VMC.
+Le VFR spécial (notre première version refusait tous ces vols), et la règle R16, qui contient un « pour tout » que ni Datalog ni SWRL n'écrivent directement.
 
 ## Si la démo plante
 
-Avoir des captures d'écran des sorties de `demo.py S1`, `demo.py S4`, de Protégé après raisonnement et de `executer_requetes.py q5`. On les montre et on continue.
+Les diapositives 5, 6 et 7 contiennent l'ontologie après raisonnement et les résultats sans / avec inférence. On les montre et on continue.

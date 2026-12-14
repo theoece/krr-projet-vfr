@@ -6,3 +6,5 @@ livrables/
 *.pdf
 *.pptx
 .ipynb_checkpoints/
+rendu_final/G1_KRR_rendu_final/*
+!rendu_final/G1_KRR_rendu_final/LISEZMOI.txt

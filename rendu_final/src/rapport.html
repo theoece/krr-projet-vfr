@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport KRR G1 – Vol à vue</title>
+<style>
+@page { size: A4; margin: 18mm 18mm 20mm 18mm;
+  @bottom-right { content: "Page " counter(page) " / " counter(pages); font: 8.5pt "Helvetica Neue", Arial, sans-serif; color: #777; }
+  @bottom-left { content: "Projet KRR, groupe G1 : le vol à vue (VFR)"; font: 8.5pt "Helvetica Neue", Arial, sans-serif; color: #777; }
+}
+@page :first { @bottom-right { content: none; } @bottom-left { content: none; } }
+:root { --ink:#1d2433; --mut:#5b6578; --acc:#1f5fa8; --soft:#eef3fa; --line:#d5dbe5; --ok:#1d7a46; --ko:#b3261e; }
+* { box-sizing: border-box; }
+body { font-family: "Charter", "Georgia", serif; font-size: 10.6pt; line-height: 1.45; color: var(--ink); margin: 0; background: #fff; }
+h1, h2, h3, .sans { font-family: "Helvetica Neue", Arial, sans-serif; }
+h2 { font-size: 14.5pt; color: var(--acc); margin: 20pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5px solid var(--acc); break-after: avoid; }
+h3 { font-size: 11.2pt; margin: 12pt 0 4pt; break-after: avoid; }
+p { margin: 0 0 6pt; text-align: justify; hyphens: auto; }
+ul, ol { margin: 0 0 6pt; padding-left: 18pt; } li { margin-bottom: 2pt; }
+code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.7pt; }
+p code, li code, td code { background: #f3f5f9; padding: 0 2px; border-radius: 2px; }
+pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.3pt; line-height: 1.35; background: #f6f8fb; border: 1px solid var(--line); border-left: 3px solid var(--acc); padding: 6pt 8pt; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 9pt; font-size: 9.2pt; break-inside: auto; }
+th { font-family: "Helvetica Neue", Arial, sans-serif; text-align: left; background: var(--soft); color: var(--ink); font-weight: 600; padding: 3.5pt 5pt; border-bottom: 1.5px solid var(--acc); }
+td { padding: 3pt 5pt; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr { break-inside: avoid; }
+.ok { color: var(--ok); font-weight: 600; } .ko { color: var(--ko); font-weight: 600; }
+.cap { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 8.6pt; color: var(--mut); text-align: center; margin: -3pt 0 10pt; }
+.encadre { background: var(--soft); border-left: 3px solid var(--acc); padding: 7pt 10pt; margin: 6pt 0 10pt; break-inside: avoid; }
+.encadre p:last-child { margin-bottom: 0; }
+.cols { display: flex; gap: 12pt; } .cols > div { flex: 1; }
+.pb { break-before: page; }
+/* couverture */
+.cover { height: 255mm; display: flex; flex-direction: column; font-family: "Helvetica Neue", Arial, sans-serif; }
+.cover .top { display: flex; justify-content: space-between; font-size: 9.5pt; color: var(--mut); border-bottom: 1px solid var(--line); padding-bottom: 6pt; }
+.cover .mid { margin-top: 55mm; }
+.cover .kicker { font-size: 11pt; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); font-weight: 600; }
+.cover h1 { font-size: 27pt; line-height: 1.15; margin: 8pt 0 10pt; }
+.cover .sub { font-size: 13pt; color: var(--mut); }
+.cover .meta { margin-top: auto; font-size: 10pt; line-height: 1.6; }
+.cover .meta b { display: inline-block; width: 34mm; color: var(--mut); font-weight: 500; }
+.cover .warn { margin-top: 10pt; font-size: 8.8pt; color: var(--mut); }
+.toc { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10pt; columns: 2; column-gap: 14mm; margin-top: 6pt; }
+.toc div { padding: 1.5pt 0; break-inside: avoid; }
+svg text { font-family: "Helvetica Neue", Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="top"><span>ECE Paris · MSc 2 Artificial Intelligence</span><span>Knowledge Representation and Reasoning</span></div>
+  <div class="mid">
+    <div class="kicker">Rapport final du projet · Groupe G1</div>
+    <h1>Un système d'aide à la décision pour le vol à vue (VFR)</h1>
+    <div class="sub">Règles en logique du premier ordre, moteur de chaînage avant, ontologie OWL, graphe RDF et SPARQL</div>
+  </div>
+  <div class="meta">
+    <div><b>Membres</b>Gilles Arthur BOKAGNE KEMOGNE, Mike-Brady MBOLIM MBOCK,<br><b></b>Komlan Jr. Hervé Erminio DORKENOO, Théo BENGUIGUI</div>
+    <div><b>Enseignante</b>Rim Mazhoud Khouaja</div>
+    <div><b>Date</b>Lundi 14 décembre 2026</div>
+    <div><b>Dépôt de code</b><span class="mono" style="font-size:10pt">https://github.com/theoece/krr-projet-vfr</span></div>
+    <div><b>Notebook Colab</b><span class="mono" style="font-size:10pt">notebook/KRR_G1_requetes_VFR.ipynb</span></div>
+    <div class="warn">Modèle simplifié, fait pour le cours. Il ne doit pas servir à préparer un vrai vol.</div>
+  </div>
+</section>
+
+<h2 style="margin-top:0">Sommaire</h2>
+<div class="toc">
+  <div>1. Le problème</div><div>2. Questions et périmètre</div><div>3. Architecture</div>
+  <div>4. Les règles</div><div>5. Le moteur d'inférence</div><div>6. L'ontologie OWL</div>
+  <div>7. Graphe RDF et requêtes SPARQL</div><div>8. Sans et avec inférence</div><div>9. Résultats et tests</div>
+  <div>10. Analyse critique</div><div>11. Ce que nous avons appris</div><div>12. Conclusion et références</div>
+</div>
+
+<h2>1. Le problème</h2>
+<p>Avant chaque vol à vue, un pilote privé doit vérifier beaucoup de choses : la météo au départ et en route, les espaces aériens qu'il va traverser, ses papiers, son expérience récente s'il emmène des passagers, et son carburant. Les règles sont connues et écrites (réglementation européenne SERA, règles EASA), mais elles dépendent les unes des autres. La visibilité minimale dépend de la classe d'espace ; le droit de partir d'un aérodrome dépend de sa situation dans une zone de contrôle ; le VFR spécial permet de partir sous les minima, mais seulement avec une clairance.</p>
+<p>Une base de données saurait stocker « visibilité 4 km à Nord ». Elle ne saurait pas en conclure qu'un départ en VFR est impossible, mais qu'un VFR spécial reste envisageable parce que l'aérodrome est dans une CTR. Notre base de connaissances produit cette conclusion sans qu'on l'ait écrite, et elle sait dire pourquoi.</p>
+<p>Le système répond donc à une question simple : <b>ce pilote peut-il faire le vol à vue qu'il a prévu ?</b> S'il ne peut pas, il explique pourquoi, règle par règle.</p>
+
+<h2>2. Questions et périmètre</h2>
+<p>Le système répond aux cinq questions de notre fiche de cadrage (séance 2) :</p>
+<ol>
+  <li>Ce vol peut-il partir dans ces conditions ? Sinon, pour quelle raison ?</li>
+  <li>Quels minima météo s'appliquent ici, et la météo du jour les respecte-t-elle ?</li>
+  <li>Le pilote a-t-il le droit de faire ce vol, et peut-il emmener des passagers ?</li>
+  <li>Faut-il une clairance ou un VFR spécial pour ce trajet ?</li>
+  <li>Le carburant prévu est-il suffisant ?</li>
+</ol>
+<p>Nous avons volontairement réduit le périmètre : un avion léger et un pilote privé ; un vol sous le FL100 qui rencontre les classes d'espace A, D, E et G ; les règles SERA (minima VMC, VFR spécial) et quelques règles EASA (expérience récente, qualification de nuit, réserve de carburant) ; une météo fixe par aérodrome, sans prévision ; des aérodromes et des espaces inventés.</p>
+
+<h2>3. Architecture</h2>
+<p>Le projet suit les étapes du module. Les mêmes règles du vol à vue sont écrites trois fois, dans trois formalismes, et nous vérifions que les trois donnent les mêmes décisions.</p>
+<svg viewBox="0 0 640 250" width="100%" style="margin:4pt 0 2pt">
+  <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6578"/></marker></defs>
+  <g font-size="10.5">
+    <text x="8" y="16" font-weight="700" fill="#1f5fa8">Chaîne 1 : décider et expliquer (séances 3 et 4)</text>
+    <rect x="8" y="26" width="120" height="52" rx="5" fill="#eef3fa" stroke="#1f5fa8"/><text x="68" y="48" text-anchor="middle" font-weight="600">Scénario</text><text x="68" y="64" text-anchor="middle" fill="#5b6578">faits observés</text>
+    <rect x="160" y="26" width="150" height="52" rx="5" fill="#eef3fa" stroke="#1f5fa8"/><text x="235" y="48" text-anchor="middle" font-weight="600">Règles R1 à R28</text><text x="235" y="64" text-anchor="middle" fill="#5b6578">Python et Datalog (regles.dl)</text>
+    <rect x="342" y="26" width="140" height="52" rx="5" fill="#eef3fa" stroke="#1f5fa8"/><text x="412" y="48" text-anchor="middle" font-weight="600">Chaînage avant</text><text x="412" y="64" text-anchor="middle" fill="#5b6578">moteur Python, clingo</text>
+    <rect x="514" y="26" width="118" height="52" rx="5" fill="#fff" stroke="#1d7a46" stroke-width="1.5"/><text x="573" y="48" text-anchor="middle" font-weight="600">Décision</text><text x="573" y="64" text-anchor="middle" fill="#5b6578">preuve ou refus</text>
+    <line x1="128" y1="52" x2="157" y2="52" stroke="#5b6578" marker-end="url(#fl)"/><line x1="310" y1="52" x2="339" y2="52" stroke="#5b6578" marker-end="url(#fl)"/><line x1="482" y1="52" x2="511" y2="52" stroke="#5b6578" marker-end="url(#fl)"/>
+
+    <text x="8" y="112" font-weight="700" fill="#1f5fa8">Chaîne 2 : ontologie (séance 5)</text>
+    <rect x="8" y="122" width="200" height="52" rx="5" fill="#eef3fa" stroke="#1f5fa8"/><text x="108" y="144" text-anchor="middle" font-weight="600">vfr_ontologie.ttl</text><text x="108" y="160" text-anchor="middle" fill="#5b6578">39 classes, 12 définies</text>
+    <rect x="240" y="122" width="200" height="52" rx="5" fill="#eef3fa" stroke="#1f5fa8"/><text x="340" y="144" text-anchor="middle" font-weight="600">+ règles SWRL R1 à R28</text><text x="340" y="160" text-anchor="middle" fill="#5b6578">vfr_regles_swrl.ttl</text>
+    <rect x="472" y="122" width="160" height="52" rx="5" fill="#fff" stroke="#1d7a46" stroke-width="1.5"/><text x="552" y="144" text-anchor="middle" font-weight="600">HermiT (Protégé)</text><text x="552" y="160" text-anchor="middle" fill="#5b6578">classement, VolAutorise</text>
+    <line x1="208" y1="148" x2="237" y2="148" stroke="#5b6578" marker-end="url(#fl)"/><line x1="440" y1="148" x2="469" y2="148" stroke="#5b6578" marker-end="url(#fl)"/>
+
+    <text x="8" y="206" font-weight="700" fill="#1f5fa8">Chaîne 3 : graphe de connaissances (séances 5 et 6)</text>
+    <rect x="8" y="214" width="200" height="34" rx="5" fill="#eef3fa" stroke="#1f5fa8"/><text x="108" y="235" text-anchor="middle" font-weight="600">ontologie + donnees_vfr.ttl</text>
+    <rect x="240" y="214" width="200" height="34" rx="5" fill="#eef3fa" stroke="#1f5fa8"/><text x="340" y="235" text-anchor="middle" font-weight="600">raisonnement OWL RL</text>
+    <rect x="472" y="214" width="160" height="34" rx="5" fill="#fff" stroke="#1d7a46" stroke-width="1.5"/><text x="552" y="235" text-anchor="middle" font-weight="600">3 requêtes SPARQL</text>
+    <line x1="208" y1="231" x2="237" y2="231" stroke="#5b6578" marker-end="url(#fl)"/><line x1="440" y1="231" x2="469" y2="231" stroke="#5b6578" marker-end="url(#fl)"/>
+    <path d="M108 174 L108 212" stroke="#5b6578" stroke-dasharray="3 3" marker-end="url(#fl)"/>
+  </g>
+</svg>
+<div class="cap">Figure 1. Les trois chaînes du projet. Le vocabulaire de l'ontologie sert aussi au graphe RDF.</div>
+
+<table>
+  <tr><th style="width:28%">Dossier du dépôt</th><th>Contenu</th></tr>
+  <tr><td><code>regles/</code></td><td>Moteur de chaînage avant (<code>moteur.py</code>), règles R1 à R28 (<code>base_regles.py</code>), export Datalog (<code>regles.dl</code>), 15 scénarios et leurs tests, démonstration</td></tr>
+  <tr><td><code>ontologie/</code></td><td>Ontologie OWL en Turtle, version avec règles SWRL, scripts de vérification avec HermiT</td></tr>
+  <tr><td><code>graphe/</code></td><td>Données RDF d'une journée de vols, 5 requêtes SPARQL (<code>.rq</code>), script d'exécution avec ou sans inférence</td></tr>
+  <tr><td><code>notebook/</code></td><td>Notebook Google Colab de la soutenance : 3 requêtes, chacune sans puis avec inférence</td></tr>
+</table>
+
+<h2>4. Les règles</h2>
+<h3>4.1 De la logique propositionnelle au premier ordre</h3>
+<p>Notre fiche de cadrage comptait 37 règles propositionnelles sur un seul vol. Les comparaisons de nombres étaient faites avant les règles, dans du code Python. Au rendu 3, nous sommes passés à la logique du premier ordre : les règles portent sur des objets reliés entre eux (un vol <i>v</i>, un pilote <i>p</i>, un espace <i>e</i>, un aérodrome <i>a</i>), et les mesures deviennent des fonctions. Les seuils sont ainsi écrits dans les règles. Le jeu a été resserré à 23 règles, organisées en trois étages : ce qui est exigé, si l'exigence est respectée, la conclusion finale.</p>
+<p>Deux corrections ont suivi. Après le rendu 4, <b>R24 à R27</b> déduisent <code>Controle</code> et <code>NonControle</code> de la classe de l'espace, au lieu de les saisir à la main : il n'est plus possible d'écrire un espace de classe G contrôlé. Après le rendu 5, <b>R28</b> dit explicitement que la classe A est interdite en VFR (partie 5.4).</p>
+
+<h3>4.2 Les 28 règles</h3>
+<table>
+  <tr><th style="width:13%">Règles</th><th style="width:19%">Étage</th><th>Ce qu'elles déduisent</th></tr>
+  <tr><td>R24 à R27</td><td>1 : classement</td><td>Classes A, D, E : espace contrôlé. Classe G : non contrôlé</td></tr>
+  <tr><td>R1 à R6</td><td>1 : exigences</td><td>Clairance exigée (classe D), accès libre (E, G), distance aux nuages ou « hors nuages, sol en vue », minima de départ en CTR</td></tr>
+  <tr><td>R7 à R13</td><td>2 : météo</td><td>Visibilité suffisante (5 km), nuages OK, départ OK, <code>MeteoOK</code> en VMC (R12) ou en VFR spécial (R13)</td></tr>
+  <tr><td>R14 à R16, R28</td><td>2 : espace</td><td>Accès à chaque espace (libre, ou clairance et radio), blocage par la classe A, <code>EspaceOK</code> si aucun espace traversé ne bloque</td></tr>
+  <tr><td>R17 à R22</td><td>2 : pilote, emport, carburant</td><td>Licence et médical valides, qualification de nuit, 3 atterrissages en 90 jours pour emmener des passagers, réserve de 30 min de jour et 45 min de nuit</td></tr>
+  <tr><td>R23</td><td>3 : conclusion</td><td><code>VolAutorise</code> si météo, espace, pilote, emport et carburant sont OK</td></tr>
+</table>
+<p>Quelques règles, en logique du premier ordre puis en Datalog (les visibilités sont en mètres pour que tous les nombres soient entiers, comme l'exige clingo) :</p>
+<pre>R25  ∀e (ClasseD(e) → Controle(e))
+R7   ∀v (Vol(v) ∧ visibilite(v) ≥ 5000 → VisibiliteSuffisante(v))
+R13  ∀v ∀a (PartDe(v,a) ∧ EnCTR(a) ∧ plafond(a) ≥ 600 ∧ visiSol(a) ≥ 1500 ∧ ClairanceVFRSpecial(v) → MeteoOK(v))
+R21  ∀v (DeJour(v) ∧ carburant(v) ≥ duree(v) + 30 → CarburantOK(v))
+R28  ∀v ∀e (Traverse(v,e) ∧ ClasseA(e) → Bloque(v))
+R23  ∀v (MeteoOK(v) ∧ EspaceOK(v) ∧ PiloteOK(v) ∧ EmportOK(v) ∧ CarburantOK(v) → VolAutorise(v))</pre>
+<pre>controle(E)              :- classe_d(E).                                            % R25
+visibilite_suffisante(V) :- vol(V), visibilite(V, X), X >= 5000.                    % R7
+carburant_ok(V)          :- de_jour(V), carburant(V, C), duree(V, D), C >= D + 30.  % R21
+bloque(V)                :- traverse(V, E), classe_a(E).                            % R28
+vol_autorise(V)          :- meteo_ok(V), espace_ok(V), pilote_ok(V), emport_ok(V), carburant_ok(V).</pre>
+
+<h3>4.3 La règle R16 et la négation stratifiée</h3>
+<p>R16 n'est pas une clause de Horn : elle contient un « pour tout » dans ses conditions. Un vol n'a accès à l'espace que si <i>tous</i> les espaces qu'il traverse lui sont accessibles : ∀v (Vol(v) ∧ ∀e (Traverse(v,e) → AccesOK(v,e)) → EspaceOK(v)). En Datalog, elle s'écrit en deux règles avec une négation :</p>
+<pre>bloque(V)    :- traverse(V, E), not acces_ok(V, E).      % R16a
+espace_ok(V) :- vol(V), not bloque(V).                   % R16b</pre>
+<p>La négation est <b>stratifiée</b> : <code>acces_ok</code> ne dépend jamais de <code>bloque</code>, et <code>bloque</code> ne dépend jamais de <code>espace_ok</code>. Le programme a donc un seul modèle, que clingo trouve, et le résultat ne dépend pas de l'ordre des règles. Le prix à payer est l'hypothèse du monde clos : un accès qui n'est pas déduit est traité comme un accès refusé.</p>
+
+<h2>5. Le moteur d'inférence</h2>
+<h3>5.1 Chaînage avant par strates</h3>
+<p>Le moteur reprend celui de la séance 3 (<code>KRR_S3_moteur_chainage_avant.py</code>) : un fait est un tuple (prédicat, arguments), une règle est un triplet (nom, conclusion, conditions), une majuscule désigne une variable. Nous y avons ajouté trois choses : les comparaisons et l'addition entre nombres, la négation stratifiée, et une trace de chaque déduction (règle utilisée et faits déclencheurs).</p>
+<p>Le moteur range d'abord les prédicats en strates (un prédicat nié doit être calculé avant). Pour chaque strate, il applique les règles jusqu'au point fixe. Il termine toujours : chaque tour ajoute au moins un fait, et le nombre de faits possibles est fini, puisqu'aucune règle ne crée de nouvel objet.</p>
+
+<h3>5.2 Prouver une décision (scénario S1)</h3>
+<p>S1 est une balade de jour en classe G, par beau temps. Pour chaque fait déduit, le moteur garde la règle qui l'a produit, ce qui permet de remonter la preuve. Extrait :</p>
+<pre>VolAutorise(v1) par R23
+    MeteoOK(v1) par R12
+        VisibiliteSuffisante(v1) par R7        [Visibilite(v1, 10000), 10000 >= 5000]
+        NuagesOK(v1) par R9
+            HorsNuagesSolEnVueExige(v1) par R5
+                Traverse(v1, eSud) (fait observé)
+                NonControle(eSud) par R27  ←  ClasseG(eSud) (fait observé)
+        DepartOK(v1) par R10                   [PartDe(v1, aSud), HorsCTR(aSud)]
+    EspaceOK(v1) par R16b   ·   PiloteOK(v1) par R17   ·   EmportOK(v1) par R19   ·   CarburantOK(v1) par R21</pre>
+<p><code>VolAutorise(v1)</code> est obtenu par cinq règles enchaînées (R27, R5, R9, R12, R23). Personne n'a écrit « la météo est bonne pour ce vol » : le système l'a déduit.</p>
+
+<h3>5.3 Expliquer un refus (scénario S4)</h3>
+<p>Quand <code>VolAutorise</code> n'est pas déduit, le moteur remonte depuis R23. À chaque étape, il choisit la règle la plus proche de s'appliquer et dit ce qui lui manque. S4 part d'un aérodrome en CTR avec un plafond de 1000 ft, sans clairance VFR spécial :</p>
+<pre>VolAutorise(v1) non déduit. Règle la plus proche : R23, il manque : MeteoOK(v1)
+    MeteoOK(v1) non déduit. Règle la plus proche : R13 (VFR special accorde dans la CTR),
+    il manque : ClairanceVFRSpecial(v1)</pre>
+<p>La lecture est directe : avec une clairance VFR spécial, le vol pourrait partir. C'est exactement le scénario S3, qui ne diffère de S4 que par ce fait.</p>
+
+<h3>5.4 La classe A : une règle plutôt qu'une absence de règle (R28)</h3>
+<p>Dans nos premières versions, aucune règle ne parlait de la classe A : un vol qui la traversait n'obtenait jamais <code>AccesOK</code>, donc il était bloqué par R16. La décision était juste, mais l'explication du scénario S12 se terminait par « aucune des règles R2, R3 ne s'applique (il faudrait ClasseE(eA) ou ClasseG(eA)) », ce qui n'était pas parlant pour un pilote. Comme l'a suggéré la correction du rendu 5, nous avons ajouté la règle R28. Elle est placée avant R16a, c'est donc elle qui est citée :</p>
+<pre>VolAutorise(v1) non déduit. Règle la plus proche : R23, il manque : EspaceOK(v1)
+    EspaceOK(v1) non déduit. Règle la plus proche : R16b, il manque : non Bloque(v1) (faux)
+        Bloque(v1) est vrai, par R28 (la classe A est interdite en VFR),
+        à partir de [Traverse(v1, eA), ClasseA(eA)]</pre>
+<p>R28 a son équivalent dans l'ontologie : la classe définie <code>VolVFRInterdit ≡ VolVFR ⊓ ∃traverse.EspaceClasseA</code>, et une règle SWRL du même numéro.</p>
+
+<h2>6. L'ontologie OWL</h2>
+<p>L'ontologie (<code>vfr_ontologie.ttl</code>, en Turtle, ouvrable dans Protégé) fixe le vocabulaire du domaine : <b>39 classes, dont 12 définies</b> par une équivalence, 11 propriétés d'objet, 9 propriétés de données et 20 individus de test. Le raisonneur HermiT la juge cohérente, sans classe insatisfiable.</p>
+<h3>6.1 Hiérarchie, rôles et disjonctions</h3>
+<p>Sept grandes familles sont déclarées disjointes deux à deux : aéronefs, personnes, documents, aérodromes, observations météo, espaces aériens et vols. <code>EspaceAerien</code> se divise en <code>EspaceControle</code> (classes A à E, <code>ZoneDeControle</code>) et <code>EspaceNonControle</code> (classes F et G). Ces deux branches sont disjointes. C'est le pendant OWL des règles R24 à R27 : un espace ne peut pas être à la fois contrôlé et non contrôlé. De même, <code>VolDeJour</code> et <code>VolDeNuit</code> sont disjoints.</p>
+<p>Les rôles relient ces concepts : <code>estPilotePar</code> (fonctionnel : un seul commandant de bord), <code>partDe</code>, <code>arriveA</code>, <code>traverse</code>, <code>situeDans</code>, <code>aPourMeteo</code>. La propriété <code>possede</code> a trois sous-propriétés : <code>aPourLicence</code>, <code>aPourCertificatMedical</code> et <code>aPourQualification</code>. Les nombres (visibilité, plafond, durée, carburant, atterrissages en 90 jours) sont des propriétés de données.</p>
+
+<h3>6.2 Les classes définies</h3>
+<table>
+  <tr><th style="width:30%">Classe définie</th><th>Définition</th><th style="width:12%">Règles</th></tr>
+  <tr><td>EspaceAvecClairance</td><td>EspaceClasseB ⊔ EspaceClasseC ⊔ EspaceClasseD</td><td>R1</td></tr>
+  <tr><td>EspaceLibreAcces</td><td>EspaceClasseE ⊔ EspaceClasseF ⊔ EspaceClasseG</td><td>R2, R3</td></tr>
+  <tr><td>AerodromeControle</td><td>Aerodrome ⊓ ∃situeDans.ZoneDeControle</td><td>R6</td></tr>
+  <tr><td>PiloteQualifieNuit</td><td>Pilote ⊓ ∃aPourQualification.QualificationNuit</td><td>R18</td></tr>
+  <tr><td>PiloteAvecExperienceRecente</td><td>Pilote ⊓ ∃atterrissages90j.(entier ≥ 3)</td><td>R20</td></tr>
+  <tr><td>VolAvecPassagers / VolSansPassager</td><td>Vol ⊓ ∃nombrePassagers.(entier ≥ 1) / Vol ⊓ ∃nombrePassagers.{0}</td><td>R19, R20</td></tr>
+  <tr><td>VolEmportConforme</td><td>VolSansPassager ⊔ (VolAvecPassagers ⊓ ∃estPilotePar.PiloteAvecExperienceRecente)</td><td>R19, R20</td></tr>
+  <tr><td>VolAvecClairance</td><td>Vol ⊓ ∃traverse.EspaceAvecClairance</td><td>R1, R15</td></tr>
+  <tr><td>VolVFRInterdit</td><td>VolVFR ⊓ ∃traverse.EspaceClasseA</td><td>R28</td></tr>
+  <tr><td>VolDeNuitConforme</td><td>VolDeNuit ⊓ ∃estPilotePar.PiloteQualifieNuit</td><td>R18</td></tr>
+  <tr><td>VolDepartControle</td><td>Vol ⊓ ∃partDe.AerodromeControle</td><td>R6</td></tr>
+</table>
+
+<h3>6.3 Ce que le raisonneur déduit</h3>
+<p>Après raisonnement, HermiT déduit la hiérarchie et classe les individus de test. Aucune de ces appartenances n'est écrite dans le fichier. Le script <code>verifier_ontologie.py</code> contrôle automatiquement seize classements, y compris ceux qui ne doivent pas apparaître.</p>
+<ul>
+  <li><code>EspaceClasseD</code> devient une sous-classe de <code>EspaceAvecClairance</code>, et <code>EspaceClasseE</code> une sous-classe de <code>EspaceLibreAcces</code>. La classe A n'entre dans aucune des deux.</li>
+  <li><code>lea</code> devient <code>PiloteQualifieNuit</code> et <code>PiloteAvecExperienceRecente</code>, <code>tom</code> seulement <code>PiloteAvecExperienceRecente</code>, et <code>hugo</code> reste un simple <code>Pilote</code>.</li>
+  <li><code>aerodrome_nord</code> devient <code>AerodromeControle</code>, <code>vol_test_2</code> et <code>vol_s12</code> deviennent <code>VolVFRInterdit</code>, <code>vol_s6</code> devient <code>VolDeNuitConforme</code>, mais pas <code>vol_s5</code>.</li>
+</ul>
+
+<h3>6.4 Les règles en SWRL</h3>
+<p>La seconde version, <code>vfr_regles_swrl.ttl</code>, ajoute les règles R1 à R28 en SWRL (29 règles avec R16a et le lien T0) et les 15 scénarios sous forme d'individus. HermiT ne connaît ni les fonctions <code>swrlb:</code> ni la négation, d'où trois adaptations :</p>
+<ul>
+  <li><b>Les seuils deviennent des classes définies</b>, par exemple <code>VolVisibiliteAuMoins5000m ≡ Vol ⊓ ∃visibiliteM.(entier ≥ 5000)</code>, utilisée par R7 à la place de la comparaison.</li>
+  <li><b>La réserve de carburant est calculée avant les règles</b> (<code>reservePrevueMin</code>), car HermiT ne sait pas additionner.</li>
+  <li><b>R16 est coupée en deux.</b> R16a, en SWRL, marque un tronçon accessible. R16b est une définition OWL : <code>VolEspaceOK ≡ Vol ⊓ ∀aPourTroncon.TronconAccessible</code>. Chaque vol déclare la liste complète de ses tronçons, ce qui remplace en OWL l'hypothèse du monde clos.</li>
+</ul>
+<p>Avec ces 29 règles, l'ontologie reste cohérente et HermiT donne pour les 15 scénarios la même décision que le moteur Python et clingo (partie 9).</p>
+
+<h2>7. Graphe RDF et requêtes SPARQL</h2>
+<h3>7.1 Les données</h3>
+<p>Le graphe (<code>donnees_vfr.ttl</code>) décrit une journée de vols avec le vocabulaire de l'ontologie : 4 espaces aériens, 3 aérodromes et leur météo, 4 pilotes avec leurs documents, 2 avions et 6 vols prévus. Toutes ces données sont inventées. Volontairement, chaque individu n'est déclaré que dans sa classe la plus précise : la CTR de Nord est <code>ZoneDeControle</code> et <code>EspaceClasseD</code>, jamais <code>EspaceControle</code> ni <code>EspaceAvecClairance</code> ; un pilote a un <code>aPourCertificatMedical</code>, jamais un <code>possede</code>.</p>
+<p>Le notebook et le script <code>executer_requetes.py</code> chargent l'ontologie (sans ses individus de test) et les données avec rdflib : <b>498 triplets</b>. Le raisonnement OWL RL (librairie owlrl) porte le graphe à <b>1 506 triplets</b>. Les 1 008 triplets ajoutés sont les faits déduits.</p>
+
+<h3>7.2 Les trois requêtes de la démonstration</h3>
+<table>
+  <tr><th style="width:21%">Requête</th><th style="width:22%">Question de la fiche</th><th>Ce qu'elle fait, et ce qu'elle doit à l'ontologie</th></tr>
+  <tr><td>Requête 1<br><code>q3_espaces.rq</code></td><td>4. Faut-il une clairance ?</td><td>Pour chaque espace traversé : « VFR interdit » (classe A), « clairance obligatoire » si l'espace est un <code>EspaceAvecClairance</code>, sinon « accès libre ». <b>Classe définie.</b></td></tr>
+  <tr><td>Requête 2<br><code>q1_meteo.rq</code></td><td>2. Minima météo</td><td>Compare visibilité et plafond au départ et à l'arrivée. Un <code>AerodromeControle</code> a d'autres minima et autorise le VFR spécial. <b>Classe définie par une restriction existentielle.</b></td></tr>
+  <tr><td>Requête 3<br><code>q5_synthese.rq</code></td><td>1. Le vol peut-il partir ?</td><td>Un bloc <code>UNION</code> par problème possible, regroupés par vol avec <code>GROUP_CONCAT</code>. Un vol sans problème est autorisé. Le bloc sur les documents cherche <code>possede</code>. <b>Super-propriété.</b></td></tr>
+</table>
+<p>Extrait de la requête 1 :</p>
+<pre>SELECT ?vol ?espace ?acces WHERE {
+  ?v a vfr:VolVFR ; rdfs:label ?vol ; vfr:traverse ?e .
+  ?e rdfs:label ?espace .
+  BIND(IF(EXISTS { ?e a vfr:EspaceClasseA }, "VFR interdit",
+          IF(EXISTS { ?e a vfr:EspaceAvecClairance }, "clairance obligatoire", "acces libre")) AS ?acces)
+} ORDER BY ?vol ?espace</pre>
+<p>Les deux autres questions de la fiche ont leur requête dans le dépôt : <code>q2_pilote.rq</code> (droits du pilote) et <code>q4_carburant.rq</code> (réserve de carburant). Sur nos données, elles donnent le même résultat avec et sans inférence : le seul vol de nuit (V4) est confié à un pilote non qualifié, qui reste non qualifié dans les deux cas.</p>
+
+<h2>8. Sans et avec inférence</h2>
+<p>C'est le résultat central du projet : il montre ce que l'ontologie apporte de plus que les données seules. Nous lançons chaque requête deux fois sur le même graphe, une fois sans raisonnement et une fois après la fermeture OWL RL. Le notebook Colab affiche les deux résultats et les lignes qui changent.</p>
+
+<h3>8.1 Interroger une classe mère</h3>
+<p>La requête la plus simple suffit à voir l'effet : « quels espaces sont contrôlés ? » (<code>?e a vfr:EspaceControle</code>). Aucun individu n'est déclaré dans cette classe.</p>
+<table>
+  <tr><th>Requête</th><th style="width:22%">Sans inférence</th><th style="width:40%">Avec inférence</th></tr>
+  <tr><td>Espaces contrôlés</td><td class="ko">0 espace</td><td class="ok">3 : CTR de Nord, secteur est (E), TMA (A)</td></tr>
+</table>
+<p>Le raisonneur applique la règle OWL RL <i>cax-sco</i> : si <i>x</i> est de type <i>C</i> et <i>C</i> est sous-classe de <i>D</i>, alors <i>x</i> est de type <i>D</i>.</p>
+
+<h3>8.2 Les trois requêtes</h3>
+<table>
+  <tr><th style="width:14%">Requête</th><th style="width:17%">Ligne</th><th style="width:22%">Sans inférence</th><th style="width:25%">Avec inférence</th><th>Mécanisme</th></tr>
+  <tr><td>1. Clairance</td><td>V5, CTR de Nord</td><td class="ko">accès libre</td><td class="ok">clairance obligatoire</td><td>EspaceClasseD ⊑ EspaceAvecClairance (union)</td></tr>
+  <tr><td>2. Météo</td><td>V5, départ de Nord (4 km, 1200 ft)</td><td class="ko">refus</td><td class="ok">VFR spécial seulement</td><td>∃situeDans.ZoneDeControle → AerodromeControle</td></tr>
+  <tr><td rowspan="2">3. Synthèse</td><td>V3, vol solo</td><td class="ko">aucun problème : autorisé</td><td class="ok">document du pilote expiré : refusé</td><td>aPourCertificatMedical ⊑ possede</td></tr>
+  <tr><td>V5, navigation</td><td class="ko">météo insuffisante</td><td class="ok">sous les minima VFR, VFR spécial à demander</td><td>idem requête 2</td></tr>
+</table>
+<div class="encadre">
+<p><b>Sans raisonnement, le graphe se trompe sur 2 vols sur 6.</b> Il laisserait partir V3 alors que le certificat médical d'Inès est expiré, et il ferait entrer V5 dans une CTR sans clairance. Les deux erreurs vont dans le sens dangereux : l'inférence n'est pas un détail. Les données disent ce qui est vrai ; l'ontologie dit ce que cela implique.</p>
+</div>
+<p>Deux remarques. D'abord, l'inférence n'ajoute que des faits : sans elle, les requêtes qui cherchent un problème en trouvent moins. C'est la monotonie de la logique de description. Ensuite, nous utilisons OWL RL dans Colab parce qu'il tourne en Python pur, sans Java. Il est incomplet pour OWL 2 DL : il ne classerait pas, par exemple, un individu dans une classe définie par une restriction universelle. HermiT, dans Protégé, est complet. Sur nos données, les classements utilisés par les trois requêtes sont les mêmes dans les deux cas.</p>
+
+<h2>9. Résultats et tests</h2>
+<h3>9.1 Les 15 scénarios</h3>
+<p>Nous avons fixé à la main, à partir de la réglementation et avant de lancer quoi que ce soit, la décision attendue pour chaque scénario. Elle est ensuite calculée quatre fois : par le moteur Python, par le fichier Datalog relu par ce moteur, par clingo 5.8 sur ce même fichier, et par HermiT sur les règles SWRL. Les quatre décisions sont conformes à l'attendu pour les 15 scénarios. Pour chaque refus, le test vérifie aussi que l'explication cite la bonne règle.</p>
+<table>
+  <tr><th>Scénario</th><th style="width:10%">Attendu</th><th style="width:15%">Python, Datalog, clingo, HermiT</th><th style="width:30%">Ce que cite l'explication</th></tr>
+  <tr><td>S1 Balade de jour par beau temps, classe G</td><td>autorisé</td><td class="ok">4 × autorisé</td><td>preuve en 5 règles enchaînées</td></tr>
+  <tr><td>S2 Brume, visibilité 3 km</td><td>refusé</td><td class="ok">4 × refusé</td><td>R7 : 3000 ≥ 5000 faux</td></tr>
+  <tr><td>S3 Départ de CTR, plafond 1000 ft, VFR spécial accordé</td><td>autorisé</td><td class="ok">4 × autorisé</td><td></td></tr>
+  <tr><td>S4 Même départ sans clairance VFR spécial</td><td>refusé</td><td class="ok">4 × refusé</td><td>R13 : ClairanceVFRSpecial(v1)</td></tr>
+  <tr><td>S5 Vol de nuit sans qualification de nuit</td><td>refusé</td><td class="ok">4 × refusé</td><td>R18 : QualifNuit(p1)</td></tr>
+  <tr><td>S6 Vol de nuit avec qualification de nuit</td><td>autorisé</td><td class="ok">4 × autorisé</td><td></td></tr>
+  <tr><td>S7 Classe G puis classe D, sans clairance</td><td>refusé</td><td class="ok">4 × refusé</td><td>R15 : ClairanceObtenue(v1, eEst)</td></tr>
+  <tr><td>S8 Classe G puis classe D, avec clairance</td><td>autorisé</td><td class="ok">4 × autorisé</td><td></td></tr>
+  <tr><td>S9 Passagers, 1 seul atterrissage en 90 jours</td><td>refusé</td><td class="ok">4 × refusé</td><td>R20 : 1 ≥ 3 faux</td></tr>
+  <tr><td>S10 Passagers, 5 atterrissages en 90 jours</td><td>autorisé</td><td class="ok">4 × autorisé</td><td></td></tr>
+  <tr><td>S11 Réserve de carburant de 20 minutes</td><td>refusé</td><td class="ok">4 × refusé</td><td>R21 : 80 ≥ 90 faux</td></tr>
+  <tr><td>S12 Classe G puis classe A</td><td>refusé</td><td class="ok">4 × refusé</td><td>R28 : la classe A est interdite en VFR</td></tr>
+  <tr><td>S13 Classe G, sol pas en vue</td><td>refusé</td><td class="ok">4 × refusé</td><td>R9 : SolEnVue(v1)</td></tr>
+  <tr><td>S14 Classe E, nuages à 500 ft au-dessus</td><td>refusé</td><td class="ok">4 × refusé</td><td>R8 : 500 ≥ 1000 faux</td></tr>
+  <tr><td>S15 Classe E, distance aux nuages respectée</td><td>autorisé</td><td class="ok">4 × autorisé</td><td></td></tr>
+</table>
+<p>Les scénarios vont par paires (S3 et S4, S5 et S6, S7 et S8, S9 et S10, S14 et S15) : un seul fait change, et la décision s'inverse. Cela montre que c'est bien la règle visée qui joue, et pas un autre effet.</p>
+
+<h3>9.2 La journée du graphe</h3>
+<table>
+  <tr><th style="width:36%">Vol</th><th style="width:12%">Décision</th><th>Problèmes trouvés par la requête 3, avec inférence</th></tr>
+  <tr><td>V1 Tour de piste à Sud, 2 passagers</td><td class="ok">autorisé</td><td>aucun</td></tr>
+  <tr><td>V2 Balade à Sud, 1 passager</td><td class="ko">refusé</td><td>pas assez d'expérience récente pour emmener des passagers</td></tr>
+  <tr><td>V3 Vol solo à Sud</td><td class="ko">refusé</td><td>document du pilote expiré</td></tr>
+  <tr><td>V4 Vol de nuit à Sud</td><td class="ko">refusé</td><td>pilote non qualifié pour le vol de nuit ; réserve de carburant insuffisante</td></tr>
+  <tr><td>V5 Navigation de Nord vers Sud</td><td class="ko">refusé</td><td>météo sous les minima VFR à Nord (VFR spécial à demander)</td></tr>
+  <tr><td>V6 Navigation de Sud vers Est</td><td class="ko">refusé</td><td>traverse un espace de classe A ; météo insuffisante à Est</td></tr>
+</table>
+
+<h2>10. Analyse critique</h2>
+<h3>10.1 Limites</h3>
+<p><b>Monde clos contre monde ouvert.</b> Le moteur de règles refuse un vol dès qu'un fait manque : si on oublie de saisir la clairance, il refuse le vol au lieu de dire qu'il ne sait pas. C'est l'hypothèse du monde clos, introduite par la négation de R16. OWL raisonne au contraire en monde ouvert : un fait absent est inconnu, pas faux. HermiT ne range pas <code>vol_s5</code> dans <code>VolDeNuitConforme</code>, mais il ne conclut pas non plus qu'il est non conforme. Pour R16b, nous avons dû fermer le monde à la main en listant tous les tronçons de chaque vol. Les deux parties du projet ne suivent donc pas la même logique, et il faut le savoir pour lire leurs réponses. Une réponse à trois valeurs (autorisé, refusé, inconnu) serait plus honnête.</p>
+<p><b>Les nombres restent un point faible.</b> Datalog avec comparaisons écrit les seuils dans les règles, mais SWRL sous HermiT ne compare ni n'additionne. Chaque seuil y devient une classe définie, et la réserve de carburant est calculée avant les règles. Un seuil qui change doit donc être modifié à deux endroits.</p>
+<p><b>Le VFR spécial est mal borné.</b> R13 accepte la météo dès qu'une clairance VFR spécial est accordée. En réalité, elle ne vaut que dans la CTR et de jour. Une fois sorti, le pilote doit retrouver les conditions VMC. Les tronçons de la version SWRL permettraient de vérifier la météo tronçon par tronçon, mais nous ne l'avons pas fait.</p>
+<p><b>Une couverture partielle.</b> Nous ignorons les zones réglementées ou interdites, le transpondeur, le plan de vol, les hauteurs minimales de survol, la prévision météo, et les dérogations nationales (par exemple 1 500 m de visibilité acceptés en classe G à basse altitude).</p>
+
+<h3>10.2 Ce qui a échoué en route</h3>
+<ul>
+  <li><b>Le premier modèle du VFR spécial était faux.</b> Il servait seulement à valider le départ, et le moteur exigeait quand même les minima VMC : il refusait donc tous ces vols. Nous avons réécrit R13 pour qu'elle conclue directement <code>MeteoOK</code>.</li>
+  <li><b>Contrôlé ou non, saisi à la main.</b> Rien n'empêchait d'écrire <code>ClasseG(e)</code> et <code>Controle(e)</code> pour le même espace. R24 à R27 déduisent désormais l'un ou l'autre, et l'axiome de disjonction de l'ontologie interdit, côté OWL, un espace à la fois contrôlé et non contrôlé.</li>
+  <li><b>Une explication juste mais illisible (S12).</b> Elle est corrigée par R28 (partie 5.4).</li>
+  <li><b>HermiT refuse le type <code>xsd:date</code></b>, qui ne fait pas partie des types d'OWL 2. Nous sommes passés à <code>xsd:dateTime</code>. Sans test automatique, l'ontologie se serait bloquée dans Protégé le jour de la démo.</li>
+  <li><b>SPARQL sans raisonnement donne de fausses réponses</b> (partie 8). Nous l'avons découvert en comparant les résultats ; c'est devenu le cœur de notre démonstration.</li>
+</ul>
+
+<h3>10.3 D'autres approches</h3>
+<table>
+  <tr><th style="width:24%">Approche</th><th>Ce qu'on gagnerait</th><th>Ce qu'on perdrait</th></tr>
+  <tr><td>Raisonnement non monotone (règles par défaut, ASP)</td><td>Des exceptions propres : « VFR interdit sous les minima, sauf VFR spécial »</td><td>Des conclusions qui peuvent tomber quand un fait arrive, plus dures à expliquer</td></tr>
+  <tr><td>Contraintes SHACL sur le graphe</td><td>Vérifier que les données sont complètes (monde clos local) avant de raisonner</td><td>Un langage de plus à maintenir</td></tr>
+  <tr><td>Apprentissage automatique sur des vols passés</td><td>Rien d'utile ici : les règles sont écrites et stables</td><td>Aucune explication, aucune garantie de suivre la réglementation</td></tr>
+  <tr><td>LLM qui lit la réglementation</td><td>Une interface en langage naturel</td><td>Des réponses non vérifiables. Le bon usage serait de lui faire extraire les faits, puis de laisser nos règles décider</td></tr>
+</table>
+
+<h2>11. Ce que nous avons appris, et ce que nous améliorerions</h2>
+<p><b>Le choix du formalisme fixe ce qu'on peut dire simplement.</b> En logique propositionnelle, les nombres étaient hors des règles ; en Datalog, ils y entrent, mais le « pour tout » de R16 demande une négation ; en SWRL, il faut une définition OWL et une liste fermée de tronçons. La même règle du vol à vue a pris trois formes différentes.</p>
+<p><b>Le raisonnement change les réponses.</b> C'est le résultat le plus parlant du projet : sur le même graphe, la même requête SPARQL se trompe sur deux vols sans inférence, et répond juste avec. Une ontologie n'est pas seulement un schéma de données : elle produit des faits.</p>
+<p><b>Une règle juste demande de comprendre le domaine, et une décision juste ne suffit pas.</b> Le VFR spécial nous l'a montré pour la décision, et S12 pour l'explication : un pilote a besoin de lire « la classe A est interdite en VFR », pas « il manque ClasseE(eA) ».</p>
+<p><b>Tester les trois formalismes contre la même liste de scénarios</b> nous a évité plusieurs erreurs : chaque modification de règle est relancée dans le moteur Python, dans clingo et dans HermiT.</p>
+<p>Pour aller plus loin, nous ferions quatre choses : vérifier la météo tronçon par tronçon et borner le VFR spécial à la CTR ; donner une réponse « inconnu » quand une donnée manque, par exemple avec une validation SHACL avant le raisonnement ; ajouter la prévision météo ; et relier le graphe à des données réelles (cartes des espaces aériens, METAR), en gardant nos règles pour décider.</p>
+
+<h2>12. Conclusion</h2>
+<p>Nous avons construit un système qui décide si un vol à vue peut partir et qui justifie chaque refus. Il repose sur 28 règles en logique du premier ordre, exécutées par notre moteur de chaînage avant et par clingo, une ontologie OWL de 39 classes vérifiée par HermiT, les mêmes règles en SWRL, et un graphe RDF interrogé en SPARQL. Les 15 scénarios donnent la décision attendue dans les quatre exécutions, et les 6 vols du graphe sont correctement classés, à condition de raisonner : sans inférence, le graphe en laisse partir un qui ne devrait pas.</p>
+
+<h3>Références</h3>
+<ul style="font-size:9.4pt">
+  <li>Règlement d'exécution (UE) n° 923/2012, « SERA » : SERA.5001 (minima VMC), SERA.5005 (règles VFR), SERA.5010 (VFR spécial), SERA.6001 (classes d'espace).</li>
+  <li>Règlement (UE) n° 1178/2011, partie FCL : FCL.060 (expérience récente) et FCL.810 (qualification de nuit).</li>
+  <li>Règlement (UE) n° 965/2012, partie NCO : NCO.OP.125 (réserve finale de carburant).</li>
+  <li>S. Russell et P. Norvig, <i>Artificial Intelligence: A Modern Approach</i>, 4e édition, Pearson, 2021, chapitres 7 à 10.</li>
+  <li>R. Brachman et H. Levesque, <i>Knowledge Representation and Reasoning</i>, Morgan Kaufmann, 2004.</li>
+  <li>W3C, <i>OWL 2 Web Ontology Language Profiles</i> (OWL 2 RL), 2012 ; <i>SPARQL 1.1 Query Language</i>, 2013 ; <i>SWRL</i>, 2004.</li>
+  <li>Supports du cours KRR (séances 1 à 6), ECE Paris, 2026.</li>
+  <li>Outils : Python 3, rdflib, owlrl, owlready2, clingo 5.8, HermiT, Protégé, Google Colab.</li>
+</ul>
+
+<h3>Annexe : lancer le code</h3>
+<pre>git clone https://github.com/theoece/krr-projet-vfr && cd krr-projet-vfr
+pip install clingo rdflib owlrl owlready2
+cd regles    && python test_regles.py && python demo.py S12
+cd ../ontologie && python verifier_ontologie.py && python verifier_regles_swrl.py   # Java requis
+cd ../graphe && python executer_requetes.py q3 --sans-inference && python executer_requetes.py q3</pre>
+<p>Dans Colab : importer <code>notebook/KRR_G1_requetes_VFR.ipynb</code>, puis Exécution, Tout exécuter.</p>
+
+</body>
+</html>

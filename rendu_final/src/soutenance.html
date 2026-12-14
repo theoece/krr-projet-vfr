@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Soutenance KRR G1</title>
+<style>
+@page { size: 13.333in 7.5in; margin: 0; }
+:root { --ink:#16203a; --mut:#5b6578; --acc:#1f5fa8; --soft:#eef3fa; --line:#d5dbe5; --ok:#1d7a46; --ko:#b3261e; --okbg:#e7f4ec; --kobg:#fbeceb; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: #fff; }
+.s { width: 13.333in; height: 7.5in; padding: 0.55in 0.7in 0.5in; position: relative; break-after: page; overflow: hidden; display: flex; flex-direction: column; }
+.s:last-child { break-after: auto; }
+.num { position: absolute; bottom: 0.28in; right: 0.7in; font-size: 11pt; color: var(--mut); }
+.foot { position: absolute; bottom: 0.28in; left: 0.7in; font-size: 11pt; color: var(--mut); }
+.kick { font-size: 13pt; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--acc); margin-bottom: 6pt; }
+h1 { font-size: 34pt; line-height: 1.12; font-weight: 700; margin-bottom: 18pt; }
+h2 { font-size: 27pt; line-height: 1.15; font-weight: 700; margin-bottom: 16pt; }
+p, li { font-size: 17pt; line-height: 1.38; }
+ul, ol { padding-left: 24pt; } li { margin-bottom: 7pt; }
+.small { font-size: 14pt; color: var(--mut); }
+code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; }
+pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13pt; line-height: 1.45; background: #f6f8fb; border: 1px solid var(--line); border-left: 4px solid var(--acc); padding: 10pt 14pt; white-space: pre-wrap; }
+table { border-collapse: collapse; width: 100%; font-size: 15pt; }
+th { text-align: left; background: var(--soft); padding: 7pt 10pt; border-bottom: 2px solid var(--acc); font-weight: 600; }
+td { padding: 6pt 10pt; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ok { color: var(--ok); font-weight: 700; } .ko { color: var(--ko); font-weight: 700; }
+.okc { background: var(--okbg); } .koc { background: var(--kobg); }
+.row { display: flex; gap: 0.4in; flex: 1; } .row > div { flex: 1; }
+.card { background: var(--soft); border-radius: 10pt; padding: 14pt 18pt; }
+.card h3 { font-size: 17pt; margin-bottom: 8pt; color: var(--acc); }
+.card p, .card li { font-size: 15pt; }
+.big { font-size: 64pt; font-weight: 800; line-height: 1; }
+.msg { margin-top: auto; background: var(--ink); color: #fff; border-radius: 10pt; padding: 13pt 18pt; font-size: 18pt; font-weight: 600; }
+.msg b { color: #9cc3ff; }
+.demo { display: inline-block; background: var(--acc); color: #fff; font-size: 12pt; font-weight: 700; padding: 3pt 10pt; border-radius: 20pt; margin-left: 10pt; vertical-align: middle; letter-spacing: .05em; }
+.title { background: linear-gradient(135deg, #16203a 0%, #1f3f78 100%); color: #fff; justify-content: center; }
+.title .kick { color: #9cc3ff; }
+.title .small { color: #c9d4e8; }
+svg text { font-family: "Helvetica Neue", Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="s title">
+  <div class="kick">Knowledge Representation and Reasoning · Groupe G1</div>
+  <h1 style="font-size:44pt; max-width: 10.5in">Un système d'aide à la décision pour le vol à vue (VFR)</h1>
+  <p style="font-size:20pt; color:#dfe7f5; margin-bottom: 40pt">Ce pilote peut-il faire le vol qu'il a prévu ? Sinon, pourquoi ?</p>
+  <p class="small">Gilles Arthur Bokagne Kemogne · Mike-Brady Mbolim Mbock · Komlan Jr. Hervé Erminio Dorkenoo · Théo Benguigui</p>
+  <p class="small" style="margin-top:6pt">ECE Paris, MSc 2 IA · 14 décembre 2026 · <span class="mono">github.com/theoece/krr-projet-vfr</span></p>
+</section>
+
+<!-- 2 -->
+<section class="s">
+  <div class="kick">Le problème</div>
+  <h2>Des règles écrites, mais qui s'enchaînent</h2>
+  <div class="row">
+    <div>
+      <p style="margin-bottom:12pt">Avant chaque vol, un pilote privé vérifie la météo, les espaces aériens, ses papiers, ses passagers et son carburant (règles SERA et EASA).</p>
+      <p style="margin-bottom:12pt">Une base de données stocke « 4 km de visibilité à Nord ». Elle ne sait pas en conclure : <b>VFR impossible, mais VFR spécial possible</b>, parce que Nord est dans une zone de contrôle.</p>
+      <p>Notre système le déduit, et il explique chaque refus.</p>
+    </div>
+    <div class="card">
+      <h3>Les 5 questions de la fiche</h3>
+      <ol>
+        <li>Ce vol peut-il partir ? Sinon, pourquoi ?</li>
+        <li>Quels minima météo, et sont-ils respectés ?</li>
+        <li>Le pilote a-t-il le droit, avec des passagers ?</li>
+        <li>Faut-il une clairance ou un VFR spécial ?</li>
+        <li>Le carburant suffit-il ?</li>
+      </ol>
+    </div>
+  </div>
+  <div class="num">2</div>
+</section>
+
+<!-- 3 -->
+<section class="s">
+  <div class="kick">Architecture</div>
+  <h2>Les mêmes règles, dans trois formalismes</h2>
+  <svg viewBox="0 0 640 250" width="100%" style="flex:1">
+    <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6578"/></marker></defs>
+    <g font-size="10">
+      <text x="8" y="14" font-weight="700" fill="#1f5fa8">1. Décider et expliquer (séances 3, 4)</text>
+      <rect x="8" y="22" width="120" height="50" rx="5" fill="#eef3fa" stroke="#1f5fa8"/><text x="68" y="43" text-anchor="middle" font-weight="600">Scénario</text><text x="68" y="59" text-anchor="middle" fill="#5b6578">faits observés</text>
+      <rect x="160" y="22" width="150" height="50" rx="5" fill="#eef3fa" stroke="#1f5fa8"/><text x="235" y="43" text-anchor="middle" font-weight="600">Règles R1 à R28</text><text x="235" y="59" text-anchor="middle" fill="#5b6578">premier ordre, Datalog</text>
+      <rect x="342" y="22" width="140" height="50" rx="5" fill="#eef3fa" stroke="#1f5fa8"/><text x="412" y="43" text-anchor="middle" font-weight="600">Chaînage avant</text><text x="412" y="59" text-anchor="middle" fill="#5b6578">Python, clingo</text>
+      <rect x="514" y="22" width="118" height="50" rx="5" fill="#fff" stroke="#1d7a46" stroke-width="1.5"/><text x="573" y="43" text-anchor="middle" font-weight="600">Décision</text><text x="573" y="59" text-anchor="middle" fill="#5b6578">preuve ou refus</text>
+      <line x1="128" y1="47" x2="157" y2="47" stroke="#5b6578" marker-end="url(#fl)"/><line x1="310" y1="47" x2="339" y2="47" stroke="#5b6578" marker-end="url(#fl)"/><line x1="482" y1="47" x2="511" y2="47" stroke="#5b6578" marker-end="url(#fl)"/>
+      <text x="8" y="104" font-weight="700" fill="#1f5fa8">2. Ontologie (séance 5)</text>
+      <rect x="8" y="112" width="200" height="50" rx="5" fill="#eef3fa" stroke="#1f5fa8"/><text x="108" y="133" text-anchor="middle" font-weight="600">vfr_ontologie.ttl</text><text x="108" y="149" text-anchor="middle" fill="#5b6578">39 classes, 12 définies</text>
+      <rect x="240" y="112" width="200" height="50" rx="5" fill="#eef3fa" stroke="#1f5fa8"/><text x="340" y="133" text-anchor="middle" font-weight="600">+ règles SWRL R1 à R28</text><text x="340" y="149" text-anchor="middle" fill="#5b6578">vfr_regles_swrl.ttl</text>
+      <rect x="472" y="112" width="160" height="50" rx="5" fill="#fff" stroke="#1d7a46" stroke-width="1.5"/><text x="552" y="133" text-anchor="middle" font-weight="600">HermiT (Protégé)</text><text x="552" y="149" text-anchor="middle" fill="#5b6578">classement</text>
+      <line x1="208" y1="137" x2="237" y2="137" stroke="#5b6578" marker-end="url(#fl)"/><line x1="440" y1="137" x2="469" y2="137" stroke="#5b6578" marker-end="url(#fl)"/>
+      <text x="8" y="194" font-weight="700" fill="#1f5fa8">3. Graphe de connaissances (séances 5, 6)</text>
+      <rect x="8" y="202" width="200" height="40" rx="5" fill="#eef3fa" stroke="#1f5fa8"/><text x="108" y="226" text-anchor="middle" font-weight="600">ontologie + 6 vols en RDF</text>
+      <rect x="240" y="202" width="200" height="40" rx="5" fill="#eef3fa" stroke="#1f5fa8"/><text x="340" y="226" text-anchor="middle" font-weight="600">raisonnement OWL RL</text>
+      <rect x="472" y="202" width="160" height="40" rx="5" fill="#fff" stroke="#1d7a46" stroke-width="1.5"/><text x="552" y="226" text-anchor="middle" font-weight="600">3 requêtes SPARQL</text>
+      <line x1="208" y1="222" x2="237" y2="222" stroke="#5b6578" marker-end="url(#fl)"/><line x1="440" y1="222" x2="469" y2="222" stroke="#5b6578" marker-end="url(#fl)"/>
+      <path d="M108 162 L108 200" stroke="#5b6578" stroke-dasharray="3 3" marker-end="url(#fl)"/>
+    </g>
+  </svg>
+  <div class="num">3</div>
+</section>
+
+<!-- 4 -->
+<section class="s">
+  <div class="kick">Les règles</div>
+  <h2>28 règles sur trois étages, et une explication pour chaque refus</h2>
+  <div class="row" style="flex:0 0 auto; margin-bottom: 14pt">
+    <div class="card"><h3>Étage 1 : ce qui est exigé</h3><p>Classe D → clairance exigée<br>Classe A, D, E → espace contrôlé</p></div>
+    <div class="card"><h3>Étage 2 : est-ce respecté ?</h3><p>Visibilité ≥ 5000 m, nuages, départ, accès, pilote, carburant</p></div>
+    <div class="card"><h3>Étage 3 : conclusion</h3><p>Météo ∧ espace ∧ pilote ∧ emport ∧ carburant → VolAutorise</p></div>
+  </div>
+  <pre style="font-size:11.5pt">R28   ∀v ∀e (Traverse(v,e) ∧ ClasseA(e) → Bloque(v))    en Datalog :  bloque(V) :- traverse(V, E), classe_a(E).
+R16b  espace_ok(V) :- vol(V), not bloque(V).             % négation stratifiée (monde clos)</pre>
+  <p style="font-size:15pt; margin: 10pt 0 6pt"><b>Scénario S12</b> (classe G puis classe A), explication produite par le moteur :</p>
+  <pre style="font-size:11pt">VolAutorise(v1) non déduit. Règle la plus proche : R23, il manque : EspaceOK(v1)
+    EspaceOK(v1) non déduit. Règle la plus proche : R16b, il manque : non Bloque(v1)
+        Bloque(v1) est vrai, par R28 (la classe A est interdite en VFR), à partir de [Traverse(v1, eA), ClasseA(eA)]</pre>
+  <div class="num">4</div>
+</section>
+
+<!-- 5 -->
+<section class="s">
+  <div class="kick">Ontologie <span class="demo">DÉMO PROTÉGÉ</span></div>
+  <h2>Le raisonneur classe ce que personne n'a écrit</h2>
+  <div class="row">
+    <div>
+      <p class="small" style="margin-bottom:8pt">Classes définies (extrait)</p>
+      <table style="font-size:13.5pt">
+        <tr><th>Classe</th><th>Définition</th></tr>
+        <tr><td>EspaceAvecClairance</td><td>ClasseB ⊔ ClasseC ⊔ ClasseD</td></tr>
+        <tr><td>AerodromeControle</td><td>Aerodrome ⊓ ∃situeDans.ZoneDeControle</td></tr>
+        <tr><td>PiloteQualifieNuit</td><td>Pilote ⊓ ∃aPourQualification.QualifNuit</td></tr>
+        <tr><td>VolVFRInterdit</td><td>VolVFR ⊓ ∃traverse.EspaceClasseA</td></tr>
+      </table>
+      <p class="small" style="margin-top:10pt">EspaceControle et EspaceNonControle disjoints · possede ⊒ aPourLicence, aPourCertificatMedical</p>
+    </div>
+    <div>
+      <p class="small" style="margin-bottom:8pt">HermiT, Start reasoner : cohérente, et…</p>
+      <table style="font-size:13.5pt">
+        <tr><th>Individu</th><th>Classe déduite</th></tr>
+        <tr><td>EspaceClasseD</td><td class="ok">⊑ EspaceAvecClairance</td></tr>
+        <tr><td>aerodrome_nord</td><td class="ok">AerodromeControle</td></tr>
+        <tr><td>lea</td><td class="ok">PiloteQualifieNuit</td></tr>
+        <tr><td>vol_test_2</td><td class="ok">VolVFRInterdit</td></tr>
+        <tr><td>vol_s6 / vol_s5</td><td><span class="ok">VolDeNuitConforme</span> / non</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="msg">Avec les 29 règles SWRL, HermiT donne <b>la même décision</b> que le moteur Python et clingo sur les <b>15 scénarios</b>.</div>
+  <div class="num">5</div>
+</section>
+
+<!-- 6 -->
+<section class="s">
+  <div class="kick">Graphe et SPARQL <span class="demo">DÉMO COLAB</span></div>
+  <h2>La même requête, sans puis avec inférence</h2>
+  <div class="row" style="flex:0 0 auto; margin-bottom:16pt">
+    <div class="card" style="flex:1.1">
+      <h3>Interroger une classe mère</h3>
+      <p class="mono" style="font-size:13pt">?e a vfr:EspaceControle</p>
+      <p style="margin-top:6pt">Les données ne déclarent que ClasseD, ClasseE, ClasseA.</p>
+    </div>
+    <div class="card koc" style="text-align:center"><p class="small">sans inférence</p><div class="big ko">0</div><p class="small">espace contrôlé</p></div>
+    <div class="card okc" style="text-align:center"><p class="small">avec inférence</p><div class="big ok">3</div><p class="small">espaces contrôlés</p></div>
+  </div>
+  <p style="font-size:15pt; margin-bottom:6pt"><b>Requête 1 : faut-il une clairance ?</b> (vol V5, de Nord vers Sud)</p>
+  <table>
+    <tr><th>Espace traversé par V5</th><th>Sans inférence</th><th>Avec inférence</th></tr>
+    <tr><td>CTR de l'aérodrome Nord (déclarée EspaceClasseD)</td><td class="ko koc">accès libre</td><td class="ok okc">clairance obligatoire</td></tr>
+    <tr><td>Espace non contrôlé au sud (classe G)</td><td>accès libre</td><td>accès libre</td></tr>
+  </table>
+  <p class="small" style="margin-top:8pt">498 triplets → 1 506 après la fermeture OWL RL : 1 008 faits déduits.</p>
+  <div class="num">6</div>
+</section>
+
+<!-- 7 -->
+<section class="s">
+  <div class="kick">Ce que l'ontologie apporte</div>
+  <h2>Sans raisonnement, le graphe se trompe sur 2 vols sur 6</h2>
+  <table>
+    <tr><th style="width:17%">Requête</th><th style="width:20%">Ligne</th><th>Sans inférence</th><th>Avec inférence</th><th style="width:24%">Grâce à</th></tr>
+    <tr><td>1. Clairance</td><td>V5, CTR Nord</td><td class="ko koc">accès libre</td><td class="ok okc">clairance obligatoire</td><td>ClasseD ⊑ EspaceAvecClairance</td></tr>
+    <tr><td>2. Météo</td><td>V5, départ Nord<br><span class="small">4 km, 1200 ft</span></td><td class="ko koc">refus</td><td class="ok okc">VFR spécial seulement</td><td>∃situeDans.ZoneDeControle</td></tr>
+    <tr><td>3. Synthèse</td><td>V3, vol solo</td><td class="ko koc">autorisé</td><td class="ok okc">refusé : médical expiré</td><td>aPourCertificatMedical ⊑ possede</td></tr>
+  </table>
+  <div class="msg" style="margin-top:auto">Les deux erreurs vont dans le sens dangereux. <b>Les données disent ce qui est vrai ; l'ontologie dit ce que cela implique.</b></div>
+  <div class="num">7</div>
+</section>
+
+<!-- 8 -->
+<section class="s">
+  <div class="kick">Résultats</div>
+  <h2>15 scénarios, quatre exécutions, aucun écart</h2>
+  <div class="row">
+    <div>
+      <table style="font-size:13.5pt">
+        <tr><th>Exécution</th><th>Conforme</th></tr>
+        <tr><td>Moteur Python (chaînage avant, strates)</td><td class="ok">15 / 15</td></tr>
+        <tr><td>Fichier Datalog relu par le moteur</td><td class="ok">15 / 15</td></tr>
+        <tr><td>clingo 5.8 sur regles.dl</td><td class="ok">15 / 15</td></tr>
+        <tr><td>HermiT sur les règles SWRL</td><td class="ok">15 / 15</td></tr>
+      </table>
+      <p class="small" style="margin-top:10pt">Décision attendue fixée à la main avant de lancer le moteur. Scénarios par paires : un seul fait change, la décision s'inverse (S3/S4, S5/S6, S7/S8…).</p>
+    </div>
+    <div>
+      <table style="font-size:13.5pt">
+        <tr><th>Vol du graphe</th><th>Décision (avec inférence)</th></tr>
+        <tr><td>V1 Tour de piste</td><td class="ok">autorisé</td></tr>
+        <tr><td>V2 Balade, 1 passager</td><td class="ko">expérience récente</td></tr>
+        <tr><td>V3 Vol solo</td><td class="ko">médical expiré</td></tr>
+        <tr><td>V4 Vol de nuit</td><td class="ko">qualif. nuit, carburant</td></tr>
+        <tr><td>V5 Nord → Sud</td><td class="ko">VFR spécial à demander</td></tr>
+        <tr><td>V6 Sud → Est</td><td class="ko">classe A, météo à Est</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="num">8</div>
+</section>
+
+<!-- 9 -->
+<section class="s">
+  <div class="kick">Ce que nous avons appris</div>
+  <h2>Quatre leçons</h2>
+  <div class="row" style="flex-wrap:wrap; gap:0.3in">
+    <div class="card" style="flex:1 1 45%"><h3>Le formalisme fixe ce qu'on peut dire</h3><p>R16 (« tous les espaces ») : négation stratifiée en Datalog, définition OWL et tronçons en SWRL. Les nombres : faciles en Datalog, impossibles sous HermiT.</p></div>
+    <div class="card" style="flex:1 1 45%"><h3>Le raisonnement change les réponses</h3><p>Une ontologie n'est pas un schéma de données : elle produit des faits. Sans elle, nos requêtes se trompent.</p></div>
+    <div class="card" style="flex:1 1 45%"><h3>Monde clos contre monde ouvert</h3><p>Nos règles refusent quand un fait manque ; OWL dit seulement « je ne sais pas ». Il faut le savoir pour lire les réponses.</p></div>
+    <div class="card" style="flex:1 1 45%"><h3>Une décision juste ne suffit pas</h3><p>Le VFR spécial (première version fausse) et S12 : un pilote doit lire « classe A interdite en VFR » (R28), pas « il manque ClasseE ».</p></div>
+  </div>
+  <div class="num">9</div>
+</section>
+
+<!-- 10 -->
+<section class="s">
+  <div class="kick">Ce que nous améliorerions</div>
+  <h2>Limites et suites</h2>
+  <ul>
+    <li><b>Une réponse « inconnu »</b> quand une donnée manque, avec une validation SHACL avant le raisonnement.</li>
+    <li><b>Borner le VFR spécial</b> à la CTR et au vol de jour, en vérifiant la météo tronçon par tronçon.</li>
+    <li><b>Un seul endroit pour les seuils</b> : aujourd'hui ils sont écrits en Datalog et en classes OWL.</li>
+    <li><b>Des données réelles</b> (cartes d'espaces, METAR, prévisions), en gardant nos règles pour décider.</li>
+  </ul>
+  <div class="msg">Merci. Questions ? <span style="font-weight:400; margin-left:12pt" class="mono">github.com/theoece/krr-projet-vfr</span></div>
+  <div class="num">10</div>
+</section>
+
+</body>
+</html>
